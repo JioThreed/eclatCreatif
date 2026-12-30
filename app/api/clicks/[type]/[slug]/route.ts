@@ -1,15 +1,22 @@
 import { prisma } from "@/lib/prisma";
 
+// type : univers, collections ou creations. slug : adresse du contenu
 type Props = { params: Promise<{ type: string; slug: string }> };
 
+/** Compte un clic, pour classer les contenus les plus consultés. */
 export async function POST(request: Request, { params }: Props) {
   const { type, slug } = await params;
   const origin = request.headers.get("origin");
 
-  if (origin && new URL(origin).host !== request.headers.get("host")) {
+  // On refuse les clics envoyés depuis un autre site
+  if (
+    origin &&
+    new URL(origin).host !== request.headers.get("host")
+  ) {
     return new Response(null, { status: 403 });
   }
 
+  // Ajoute 1 au compteur
   const update = {
     where: { slug },
     data: { clicks: { increment: 1 } },

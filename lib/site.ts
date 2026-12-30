@@ -1,3 +1,4 @@
+/** Liens du menu principal, dans leur ordre d'affichage. */
 export const navigation = [
   { href: "/", label: "Accueil" },
   { href: "/mes-univers", label: "Mes univers" },

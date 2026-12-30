@@ -1,16 +1,29 @@
 import { getSettings } from "@/lib/settings";
 import Icon from "./Icon";
 
+// Les clés correspondent aux réglages du back-office et aux noms des icônes
 const networks = [
   { key: "instagram", label: "Instagram" },
   { key: "tiktok", label: "TikTok" },
   { key: "pinterest", label: "Pinterest" },
 ] as const;
 
+/** Icônes des réseaux sociaux, grisées tant que leur lien est vide. */
 export default async function SocialLinks() {
   const links = await getSettings();
+
+  // Style commun à toutes les icônes
   const style =
-    "flex size-11 items-center justify-center rounded-full border border-gold text-gold";
+    `
+    flex
+    size-11
+    items-center
+    justify-center
+    rounded-full
+    border
+    border-gold
+    text-gold
+  `;
 
   return (
     <ul className="flex flex-wrap gap-3">

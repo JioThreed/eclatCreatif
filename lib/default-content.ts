@@ -62,6 +62,7 @@ export const defaultUnivers = [
   },
 ];
 
+// Collections de départ
 export const defaultCollections = [
   {
     slug: "eclat-dore",
@@ -107,17 +108,83 @@ export const defaultCollections = [
 
 /** Créations d'exemple, à supprimer quand les vraies seront saisies. */
 export const defaultCreations = [
-  example("boucles-fleuries", "Boucles d’oreilles fleuries", 1800, "creation-boucles", "bijoux-accessoires", "eclat-givre"),
-  example("marque-pages-jardin", "Marque-pages Jardin", 1200, "creation-marque-pages", "lecture-papeterie", "jardin-secret"),
-  example("coupelle-doree", "Coupelle dorée", 3200, "creation-coupelle", "objets-en-resine", "eclat-dore"),
-  example("bougie-champetre", "Bougie champêtre", 2200, "creation-bougie", "bougies-ambiance", "eclat-dore"),
-  example("bougie-bulles", "Bougie bulles", 1600, "creation-bougie-bulles", "bougies-ambiance", "eclosion"),
-  example("plateau-givre", "Plateau givré", 3800, "creation-plateau-givre", "objets-en-resine", "eclat-givre"),
-  example("bougie-flocons", "Bougie flocons", 2200, "creation-bougie-givree", "bougies-ambiance", "eclat-givre"),
-  example("etiquette-personnalisee", "Étiquette personnalisée", 900, "creation-etiquette", "jesmonite-matieres-minerales", "eclosion", true),
-  example("porte-cles-prenom", "Porte-clés prénom", 1500, "lab-resultat", "bijoux-accessoires", "eclat-dore", true),
+  example(
+    "boucles-fleuries",
+    "Boucles d’oreilles fleuries",
+    1800,
+    "creation-boucles",
+    "bijoux-accessoires",
+    "eclat-givre"
+  ),
+  example(
+    "marque-pages-jardin",
+    "Marque-pages Jardin",
+    1200,
+    "creation-marque-pages",
+    "lecture-papeterie",
+    "jardin-secret"
+  ),
+  example(
+    "coupelle-doree",
+    "Coupelle dorée",
+    3200,
+    "creation-coupelle",
+    "objets-en-resine",
+    "eclat-dore"
+  ),
+  example(
+    "bougie-champetre",
+    "Bougie champêtre",
+    2200,
+    "creation-bougie",
+    "bougies-ambiance",
+    "eclat-dore"
+  ),
+  example(
+    "bougie-bulles",
+    "Bougie bulles",
+    1600,
+    "creation-bougie-bulles",
+    "bougies-ambiance",
+    "eclosion"
+  ),
+  example(
+    "plateau-givre",
+    "Plateau givré",
+    3800,
+    "creation-plateau-givre",
+    "objets-en-resine",
+    "eclat-givre"
+  ),
+  example(
+    "bougie-flocons",
+    "Bougie flocons",
+    2200,
+    "creation-bougie-givree",
+    "bougies-ambiance",
+    "eclat-givre"
+  ),
+  example(
+    "etiquette-personnalisee",
+    "Étiquette personnalisée",
+    900,
+    "creation-etiquette",
+    "jesmonite-matieres-minerales",
+    "eclosion",
+    true
+  ),
+  example(
+    "porte-cles-prenom",
+    "Porte-clés prénom",
+    1500,
+    "lab-resultat",
+    "bijoux-accessoires",
+    "eclat-dore",
+    true
+  ),
 ];
 
+/** Raccourci pour écrire une création d'exemple. Le prix est en centimes. */
 function example(
   slug: string,
   title: string,

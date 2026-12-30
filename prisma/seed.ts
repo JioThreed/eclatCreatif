@@ -85,6 +85,7 @@ async function main() {
 
 /** Contenu de départ, seulement si le catalogue est vide. */
 async function seedContent() {
+  // On ne touche à rien si du contenu existe déjà
   const existing =
     (await prisma.univers.count()) +
     (await prisma.collection.count()) +
@@ -95,10 +96,12 @@ async function seedContent() {
     return;
   }
 
+  // Univers
   for (const [position, item] of defaultUnivers.entries()) {
     await prisma.univers.create({ data: { ...item, position } });
   }
 
+  // Collections, reliées aux univers de leurs créations
   for (const [position, item] of defaultCollections.entries()) {
     const slugs = new Set(
       defaultCreations
@@ -115,6 +118,7 @@ async function seedContent() {
     });
   }
 
+  // Créations, reliées à leur univers et à leur collection
   for (const { univers, collection, ...item } of defaultCreations) {
     await prisma.creation.create({
       data: {

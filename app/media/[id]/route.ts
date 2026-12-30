@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
+/** Affiche une photo envoyée depuis le back-office. */
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }

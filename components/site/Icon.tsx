@@ -1,3 +1,4 @@
+// Tracé de chaque icône, dans un carré de 24 sur 24
 const paths = {
   heart:
     "M12 20.5S3.5 15.6 3.5 9.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8.5 1.8c0 6.2-8.5 11.1-8.5 11.1Z",
@@ -18,20 +19,25 @@ const paths = {
   play: "M8 5.500v13l11-6.500z",
   instagram:
     "M8 3.500h8A4.500 4.500 0 0 1 20.500 8v8a4.500 4.500 0 0 1-4.500 4.500H8A4.500 4.500 0 0 1 3.500 16V8A4.500 4.500 0 0 1 8 3.500ZM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600ZM17 7v.01",
-  tiktok: "M13 4v11.500a3.500 3.500 0 1 1-3.500-3.500M13 4c.3 2.800 2.200 4.700 5 5",
+  tiktok:
+    "M13 4v11.500a3.500 3.500 0 1 1-3.500-3.500M13 4c.3 2.800 2.200 4.700 5 5",
   pinterest:
     "M10 20.500 12.500 9.500M8.500 13c-2-3 0-7 4-7 3.500 0 5 2.500 4.300 5.300-.8 3.300-4.300 4.200-5.500 2.200",
 } as const;
 
+// Noms d'icônes possibles, déduits de la liste ci-dessus
 export type IconName = keyof typeof paths;
 
+type Props = {
+  name: IconName;
+  className?: string;
+};
+
+/** Icône au trait. Elle prend la couleur du texte qui l'entoure. */
 export default function Icon({
   name,
   className = "size-6",
-}: {
-  name: IconName;
-  className?: string;
-}) {
+}: Props) {
   return (
     <svg
       viewBox="0 0 24 24"

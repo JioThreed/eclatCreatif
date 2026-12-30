@@ -4,18 +4,29 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
+  // Adresse écrite après la commande
   const email = process.argv[2]?.trim();
   if (!email) {
-    throw new Error("Usage : npm run admin:promote -- adresse@exemple.fr");
+    throw new Error(
+      "Usage : npm run admin:promote -- adresse@exemple.fr"
+    );
   }
 
+  // Rôle créé par la commande npm run db:seed
   const role = await prisma.userRole.findUnique({
     where: { name: "SUPER_ADMIN" },
   });
-  if (!role) throw new Error("Rôles absents : lancer d'abord npm run db:seed");
+  if (!role) {
+    throw new Error(
+      "Rôles absents : lancer d'abord npm run db:seed"
+    );
+  }
 
+  // Compte à promouvoir
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user) throw new Error(`Aucun compte avec l'adresse ${email}`);
+  if (!user) {
+    throw new Error(`Aucun compte avec l'adresse ${email}`);
+  }
 
   await prisma.user.update({
     where: { id: user.id },

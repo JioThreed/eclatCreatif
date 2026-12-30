@@ -4,28 +4,37 @@ import { useEffect, useRef, useState } from "react";
 
 import Icon from "./Icon";
 
-/** Rangée de cartes défilante ; les flèches n'apparaissent que si besoin. */
-export default function Carousel({
-  label,
-  children,
-}: {
+type Props = {
+  // Nom du carrousel, lu aux personnes malvoyantes
   label: string;
+
+  // Les cartes, dans des balises <li>
   children: React.ReactNode;
-}) {
+};
+
+/** Rangée de cartes défilante ; les flèches n'apparaissent que si besoin. */
+export default function Carousel({ label, children }: Props) {
+  // La liste qui défile
   const track = useRef<HTMLUListElement>(null);
+  // Sommes-nous au début ou à la fin de la liste ?
   const [edges, setEdges] = useState({ start: true, end: true });
 
   useEffect(() => {
     const element = track.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
 
+    // Une marge de 4 pixels évite les erreurs d'arrondi
     const update = () =>
       setEdges({
         start: element.scrollLeft <= 4,
         end:
-          element.scrollLeft + element.clientWidth >= element.scrollWidth - 4,
+          element.scrollLeft + element.clientWidth >=
+          element.scrollWidth - 4,
       });
 
+    // Recalcule quand la largeur change, puis à chaque défilement
     const observer = new ResizeObserver(update);
     observer.observe(element);
     element.addEventListener("scroll", update, { passive: true });
@@ -36,24 +45,56 @@ export default function Carousel({
     };
   }, []);
 
+  // Avance (1) ou recule (-1) de 80 % de la largeur visible
   function move(direction: 1 | -1) {
     const element = track.current;
-    element?.scrollBy({ left: direction * element.clientWidth * 0.8 });
+    element?.scrollBy({
+      left: direction * element.clientWidth * 0.8,
+    });
   }
 
-  const button =
-    "flex size-11 items-center justify-center rounded-full border border-gold text-gold transition-opacity disabled:opacity-30";
+  // Style commun aux deux flèches
+  const button = `
+    flex
+    size-11
+    items-center
+    justify-center
+    rounded-full
+    border
+    border-gold
+    text-gold
+    transition-opacity
+    disabled:opacity-30
+  `;
 
   return (
     <div role="group" aria-label={label}>
       <ul
         ref={track}
-        className="flex snap-x gap-4 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] motion-reduce:scroll-auto"
+        className="
+          flex
+          snap-x
+          gap-4
+          overflow-x-auto
+          scroll-smooth
+          pb-3
+          [scrollbar-width:none]
+          motion-reduce:scroll-auto
+        "
       >
         {children}
       </ul>
+
+      {/* Flèches, inutiles si toutes les cartes sont visibles */}
       {!(edges.start && edges.end) && (
-        <div className="mt-2 flex justify-end gap-2">
+        <div
+          className="
+            mt-2
+            flex
+            justify-end
+            gap-2
+          "
+        >
           <button
             type="button"
             aria-label="Voir les précédents"
@@ -63,6 +104,7 @@ export default function Carousel({
           >
             <Icon name="left" className="size-5" />
           </button>
+
           <button
             type="button"
             aria-label="Voir les suivants"

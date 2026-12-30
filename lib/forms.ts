@@ -1,25 +1,46 @@
 /** Définition des formulaires publics, partagée entre la page et le serveur. */
 export type Field = {
+  // Nom technique du champ
   name: string;
+
+  // Nom affiché
   label: string;
-  type: "text" | "email" | "date" | "select" | "textarea" | "file";
+  type:
+    "text" | "email" | "date" | "select" | "textarea" | "file";
   required?: boolean;
+
+  // Choix proposés, pour le type « select »
   options?: string[];
+
+  // Aide le navigateur à remplir le champ tout seul
   autoComplete?: string;
   placeholder?: string;
 };
 
 export type FormDefinition = {
   title: string;
+
+  // Sous-titre manuscrit
   script?: string;
+
+  // Paragraphes affichés avant les champs
   intro: string[];
   fields: Field[];
+
+  // Précision affichée avant le bouton d'envoi
   note?: string;
+
+  // Texte du bouton d'envoi
   submit: string;
+
+  // Message affiché après l'envoi
   success: string;
+
+  // Objet de l'e-mail reçu
   emailSubject: string;
 };
 
+// Champs utilisés dans plusieurs formulaires
 const email: Field = {
   name: "email",
   label: "Votre adresse e-mail",
@@ -36,9 +57,13 @@ const firstName: Field = {
   autoComplete: "given-name",
 };
 
+// Les trois formulaires du site
 export const forms = {
+  // Page À propos et page Livraison et retours
   contact: {
     title: "Nous contacter",
+
+    // Paragraphes affichés avant les champs
     intro: [],
     fields: [
       firstName,
@@ -69,9 +94,12 @@ export const forms = {
     emailSubject: "Nouveau message de contact",
   },
 
+  // Page Sur-mesure
   "sur-mesure": {
     title: "Parlons de votre projet",
     script: "Vous avez une idée ?",
+
+    // Paragraphes affichés avant les champs
     intro: [
       "Racontez-moi votre projet en quelques mots. Je pourrai ensuite revenir vers vous pour discuter des possibilités.",
     ],
@@ -122,14 +150,22 @@ export const forms = {
     emailSubject: "Nouvelle demande sur-mesure",
   },
 
+  // Page des conditions générales de vente
   retractation: {
     title: "Vous rétracter",
+
+    // Paragraphes affichés avant les champs
     intro: [
       "À envoyer uniquement si vous souhaitez exercer votre droit de rétractation pour une commande éligible.",
       "Je vous informe par la présente de ma décision de me rétracter du contrat portant sur la vente du bien suivant :",
     ],
     fields: [
-      { name: "produit", label: "Produit", type: "text", required: true },
+      {
+        name: "produit",
+        label: "Produit",
+        type: "text",
+        required: true,
+      },
       {
         name: "commande",
         label: "Numéro de commande",
@@ -142,7 +178,12 @@ export const forms = {
         type: "date",
         required: true,
       },
-      { name: "recu-le", label: "Reçu le", type: "date", required: true },
+      {
+        name: "recu-le",
+        label: "Reçu le",
+        type: "date",
+        required: true,
+      },
       {
         name: "nom",
         label: "Nom du client",
@@ -159,7 +200,8 @@ export const forms = {
       },
       {
         ...email,
-        label: "Adresse e-mail pour recevoir la synthèse de votre demande",
+        label:
+          "Adresse e-mail pour recevoir la synthèse de votre demande",
       },
     ],
     note: "Dès confirmation, vous recevrez un e-mail de synthèse concernant votre demande de rétractation.",
@@ -172,17 +214,27 @@ export const forms = {
 
 export type FormName = keyof typeof forms;
 
+// Poids maximal (4 Mo) et formats acceptés pour la photo d'inspiration
 export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
-export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const PHOTO_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
 
+// Longueur maximale des réponses
 const MAX_LENGTH = { textarea: 5000, other: 300 };
 
+/** Vérifie qu'un formulaire existe. */
 export function isFormName(name: string): name is FormName {
   return Object.hasOwn(forms, name);
 }
 
+/** Longueur maximale d'un champ, selon son type. */
 export function maxLength(field: Field) {
-  return field.type === "textarea" ? MAX_LENGTH.textarea : MAX_LENGTH.other;
+  return field.type === "textarea"
+    ? MAX_LENGTH.textarea
+    : MAX_LENGTH.other;
 }
 
 /** Vérifie les champs texte et renvoie les valeurs nettoyées ou une erreur. */
@@ -190,28 +242,41 @@ export function readFields(fields: Field[], data: FormData) {
   const values: Record<string, string> = {};
 
   for (const field of fields) {
-    if (field.type === "file") continue;
+    // La photo est vérifiée à part, dans la route qui reçoit le formulaire
+    if (field.type === "file") {
+      continue;
+    }
 
     const raw = data.get(field.name);
     const value = typeof raw === "string" ? raw.trim() : "";
 
     if (!value) {
       if (field.required) {
-        return { error: `Le champ « ${field.label} » est obligatoire.` };
+        return {
+          error: `Le champ « ${field.label} » est obligatoire.`,
+        };
       }
+
       continue;
     }
 
     if (value.length > maxLength(field)) {
-      return { error: `Le champ « ${field.label} » est trop long.` };
+      return {
+        error: `Le champ « ${field.label} » est trop long.`,
+      };
     }
 
+    // Format de l'e-mail, de la date et du choix dans la liste
     if (
-      (field.type === "email" && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value)) ||
-      (field.type === "date" && !/^\d{4}-\d{2}-\d{2}$/.test(value)) ||
+      (field.type === "email" &&
+        !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value)) ||
+      (field.type === "date" &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)) ||
       (field.type === "select" && !field.options?.includes(value))
     ) {
-      return { error: `Le champ « ${field.label} » n’est pas valide.` };
+      return {
+        error: `Le champ « ${field.label} » n’est pas valide.`,
+      };
     }
 
     values[field.name] = value;

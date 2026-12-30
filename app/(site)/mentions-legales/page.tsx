@@ -7,11 +7,20 @@ export const metadata: Metadata = {
   title: "Mentions légales et politique de confidentialité",
 };
 
+/** Page des mentions légales et de la confidentialité. */
 export default async function MentionsLegalesPage() {
   const legalValue = await getLegal();
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8">
+    <div
+      className="
+        mx-auto
+        max-w-4xl
+        px-5
+        py-6
+        sm:px-8
+      "
+    >
       <h1 className="sr-only">
         Mentions légales et politique de confidentialité
       </h1>
@@ -83,7 +92,10 @@ export default async function MentionsLegalesPage() {
               "données techniques ou de navigation lorsque certains cookies ou outils sont utilisés.",
             ],
           },
-          { heading: "Pourquoi vos données sont-elles utilisées ?" },
+          {
+            heading:
+              "Pourquoi vos données sont-elles utilisées ?",
+          },
           "Les données peuvent notamment être utilisées pour :",
           {
             list: [

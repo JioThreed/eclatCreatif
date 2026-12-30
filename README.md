@@ -17,14 +17,27 @@ En développement, le site public affiche le contenu d'exemple si la base est ab
 
 | Contenu | Endroit |
 | --- | --- |
-| Univers, collections, créations, FAQ | `/admin/contenu/…` |
-| Lien Etsy, réseaux, informations légales, photos des pages | `/admin/reglages` |
+| Univers, collections, créations, FAQ | `/admin/univers`, `/admin/collections`, `/admin/creations`, `/admin/faq` |
+| Lien Etsy, réseaux, informations légales, photos des pages | `/admin/site` |
 | Contenu d'exemple | `lib/default-content.ts`, `public/images/demo` |
-| Champs de l'administration | `lib/content-definition.ts`, `lib/settings-definition.ts` |
+| Champs de l'administration | `components/admin`, `lib/settings-definition.ts` |
 | Champs et textes des formulaires | `lib/forms.ts` |
 | Couleurs et polices | `app/globals.css`, `app/layout.tsx` |
 | Pages publiques | `app/(site)` |
 | Compte et administration | `app/(app)` |
+
+## Organisation du code
+
+| Dossier | Contenu |
+| --- | --- |
+| `app/(app)/admin/<sujet>` | Écrans du back-office : liste, `create` pour ajouter, `[id]` pour modifier |
+| `components/admin/<sujet>` | Tableau et formulaire de chaque sujet |
+| `components/admin/shared` | Éléments communs aux écrans du back-office |
+| `app/api/admin/<sujet>` | Une route par action : `create`, `[id]/update`, `[id]/delete` |
+| `components/site` | Composants du site public (`home`, `creations` et `infos` pour une seule page) |
+| `components/forms` | Fenêtre, champs et envoi des formulaires |
+| `lib/content-validation.ts` | Vérification des formulaires du back-office |
+| `lib/content.ts` | Adresses des pages, ménage des photos, mise à jour du site |
 
 ## Formulaires
 

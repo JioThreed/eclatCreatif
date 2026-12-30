@@ -1,3 +1,4 @@
+/** Lecture du catalogue (univers, collections, créations, FAQ) pour le site public. */
 import type { Prisma } from "@prisma/client";
 import { cache } from "react";
 
@@ -7,61 +8,28 @@ import {
   defaultUnivers,
 } from "@/lib/default-content";
 import { prisma } from "@/lib/prisma";
+import type {
+  Collection,
+  Creation,
+  CreationQuery,
+  CreationSort,
+  Univers,
+} from "@/types/catalog";
 
-export type Univers = {
-  slug: string;
-  title: string;
-  subtitle: string;
-  summary: string;
-  description: string;
-  image: string | null;
-  imagePosition: string;
-};
-
-export type Collection = {
-  slug: string;
-  title: string;
-  subtitle: string;
-  summary: string;
-  description: string;
-  image: string | null;
-  univers: string[];
-};
-
-export type Creation = {
-  slug: string;
-  title: string;
-  description: string;
-  price: number;
-  stock: number;
-  images: string[];
-  shopUrl: string | null;
-  custom: boolean;
-  univers: { slug: string; title: string } | null;
-  collections: { slug: string; title: string }[];
-};
-
+// Tris proposés sur la page Créations : clé dans l'adresse, puis texte affiché
 export const sorts = {
   recent: "Les plus récentes",
   populaires: "Les plus consultées",
   "prix-croissant": "Prix croissant",
   "prix-decroissant": "Prix décroissant",
   nom: "Ordre alphabétique",
-} as const;
+} satisfies Record<CreationSort, string>;
 
-export type Sort = keyof typeof sorts;
-
-export type CreationQuery = {
-  search?: string;
-  univers?: string[];
-  collection?: string;
-  sort?: Sort;
-  page?: number;
-  custom?: boolean;
-  take?: number;
-};
-
-const orders: Record<Sort, Prisma.CreationOrderByWithRelationInput[]> = {
+// Traduction de chaque tri pour la base de données
+const orders: Record<
+  CreationSort,
+  Prisma.CreationOrderByWithRelationInput[]
+> = {
   recent: [{ createdAt: "desc" }, { title: "asc" }],
   populaires: [{ clicks: "desc" }, { title: "asc" }],
   "prix-croissant": [{ price: "asc" }, { title: "asc" }],
@@ -76,22 +44,33 @@ const byPopularity = [
   { title: "asc" },
 ] satisfies Prisma.UniversOrderByWithRelationInput[];
 
+// Pour un lien, l'adresse et le titre suffisent
 const linkSelect = { select: { slug: true, title: true } };
 
 /**
  * En développement, le site reste consultable sans base de données.
  * En production, l'erreur remonte : Next.js garde alors la dernière page valide.
  */
-async function withFallback<T>(read: () => Promise<T>, fallback: () => T) {
+async function withFallback<T>(
+  read: () => Promise<T>,
+  fallback: () => T
+) {
   try {
     return await read();
   } catch (error) {
-    if (process.env.NODE_ENV === "production") throw error;
-    console.error("Catalogue illisible, contenu de départ utilisé", error);
+    if (process.env.NODE_ENV === "production") {
+      throw error;
+    }
+
+    console.error(
+      "Catalogue illisible, contenu de départ utilisé",
+      error
+    );
     return fallback();
   }
 }
 
+/** Univers visibles. « cache » évite de relire la base plusieurs fois pour une même page. */
 export const getUnivers = cache(() =>
   withFallback<Univers[]>(
     () =>
@@ -103,6 +82,7 @@ export const getUnivers = cache(() =>
   )
 );
 
+/** Collections visibles, avec les adresses de leurs univers. */
 export const getCollections = cache(() =>
   withFallback<Collection[]>(
     async () => {
@@ -126,22 +106,27 @@ export const getCollections = cache(() =>
   )
 );
 
+// Univers et collections à lire avec chaque création
 const creationInclude = {
   univers: linkSelect,
   collections: { ...linkSelect, where: { published: true } },
 } satisfies Prisma.CreationInclude;
 
+/** Créations d'exemple, mises au même format que celles de la base. */
 function defaultCreationList(): Creation[] {
   return defaultCreations.map((item) => ({
     ...item,
     shopUrl: null,
-    univers: defaultUnivers.find(({ slug }) => slug === item.univers) ?? null,
+    univers:
+      defaultUnivers.find(({ slug }) => slug === item.univers) ??
+      null,
     collections: defaultCollections.filter(
       ({ slug }) => slug === item.collection
     ),
   }));
 }
 
+/** Cherche les créations visibles, et compte le nombre total de résultats. */
 export async function searchCreations({
   search,
   univers,
@@ -151,15 +136,25 @@ export async function searchCreations({
   custom,
   take = 12,
 }: CreationQuery): Promise<{ items: Creation[]; total: number }> {
+  // Un critère « undefined » est ignoré par Prisma
   const where: Prisma.CreationWhereInput = {
     published: true,
     custom,
-    univers: univers?.length ? { slug: { in: univers } } : undefined,
-    collections: collection ? { some: { slug: collection } } : undefined,
+    univers: univers?.length
+      ? { slug: { in: univers } }
+      : undefined,
+    collections: collection
+      ? { some: { slug: collection } }
+      : undefined,
     OR: search
       ? [
           { title: { contains: search, mode: "insensitive" } },
-          { description: { contains: search, mode: "insensitive" } },
+          {
+            description: {
+              contains: search,
+              mode: "insensitive",
+            },
+          },
         ]
       : undefined,
   };
@@ -179,14 +174,20 @@ export async function searchCreations({
       return { items, total };
     },
     () => {
+      // Même recherche, sur les créations d'exemple
       const items = defaultCreationList().filter(
         (item) =>
           (custom === undefined || item.custom === custom) &&
-          (!univers?.length || univers.includes(item.univers?.slug ?? "")) &&
+          (!univers?.length ||
+            univers.includes(item.univers?.slug ?? "")) &&
           (!collection ||
-            item.collections.some(({ slug }) => slug === collection)) &&
+            item.collections.some(
+              ({ slug }) => slug === collection
+            )) &&
           (!search ||
-            item.title.toLowerCase().includes(search.toLowerCase()))
+            item.title
+              .toLowerCase()
+              .includes(search.toLowerCase()))
       );
       return {
         items: items.slice((page - 1) * take, page * take),
@@ -196,6 +197,7 @@ export async function searchCreations({
   );
 }
 
+/** Une création visible, ou null si elle n'existe pas. */
 export const getCreation = cache((slug: string) =>
   withFallback<Creation | null>(
     () =>
@@ -203,10 +205,13 @@ export const getCreation = cache((slug: string) =>
         where: { slug, published: true },
         include: creationInclude,
       }),
-    () => defaultCreationList().find((item) => item.slug === slug) ?? null
+    () =>
+      defaultCreationList().find((item) => item.slug === slug) ??
+      null
   )
 );
 
+/** Questions visibles de la FAQ, dans l'ordre choisi. */
 export const getFaq = cache(() =>
   withFallback(
     () =>
@@ -217,14 +222,3 @@ export const getFaq = cache(() =>
     () => []
   )
 );
-
-export function formatPrice(cents: number) {
-  return (cents / 100).toLocaleString("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-  });
-}
-
-export function toParagraphs(text: string) {
-  return text.split(/\n\s*\n/).filter((part) => part.trim());
-}
