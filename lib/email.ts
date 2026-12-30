@@ -15,7 +15,7 @@ export async function sendVerificationEmail(
 
   await resend.emails.send({
     from:
-      "onboarding@resend.dev",
+      config.emailFrom,
 
     to: email,
 
@@ -23,7 +23,7 @@ export async function sendVerificationEmail(
       "Vérification de votre adresse email",
 
     html: `
-      <h1>Bienvenue sur ${process.env.NEXT_PUBLIC_APP_NAME ?? "Mon Site"}</h1>
+      <h1>Bienvenue sur ${process.env.NEXT_PUBLIC_APP_NAME ?? "Éclat Créatif"}</h1>
 
       <p>
         Cliquez sur le lien suivant pour
@@ -48,7 +48,7 @@ export async function sendResetPasswordEmail(
 
   await resend.emails.send({
     from:
-      "onboarding@resend.dev",
+      config.emailFrom,
 
     to: email,
 

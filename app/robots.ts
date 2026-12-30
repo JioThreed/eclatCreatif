@@ -1,14 +1,14 @@
 import { MetadataRoute } from "next";
 
-export default function robots():
-  MetadataRoute.Robots {
+import { seo } from "@/lib/seo";
+
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/admin", "/settings", "/api"],
     },
-
-    sitemap:
-      "https://monsite.fr/sitemap.xml",
+    sitemap: `${seo.url}/sitemap.xml`,
   };
 }

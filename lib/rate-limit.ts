@@ -45,3 +45,16 @@ export const registerLimiter =
 
     analytics: true,
   });
+
+export const formLimiter =
+  new Ratelimit({
+    redis,
+
+    limiter:
+      Ratelimit.slidingWindow(
+        5,
+        "1 h"
+      ),
+
+    analytics: true,
+  });

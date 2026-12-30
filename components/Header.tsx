@@ -29,7 +29,7 @@ export default function Header() {
           href="/"
           className="text-xl font-bold"
         >
-          {process.env.NEXT_PUBLIC_APP_NAME ?? "Mon Site"}
+          {process.env.NEXT_PUBLIC_APP_NAME ?? "Éclat Créatif"}
         </Link>
 
         <AuthButton />

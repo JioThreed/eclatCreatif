@@ -1,0 +1,240 @@
+import Link from "next/link";
+
+import { ActionLink, ShopLink } from "@/components/site/Action";
+import { CollectionCard } from "@/components/site/Cards";
+import Carousel from "@/components/site/Carousel";
+import Hero from "@/components/site/Hero";
+import Icon from "@/components/site/Icon";
+import Photo from "@/components/site/Photo";
+import { Heading, Paragraphs, Section } from "@/components/site/Section";
+import Slides from "@/components/site/Slides";
+import SocialLinks from "@/components/site/SocialLinks";
+import ValueStrip from "@/components/site/ValueStrip";
+import { getCollections, getLatestCreations, getUnivers } from "@/lib/catalog";
+
+const labCards = [
+  "Test du moment",
+  "En cours de création",
+  "Nouvelle matière",
+  "Du test au résultat",
+];
+
+export default async function HomePage() {
+  const [univers, collections, creations] = await Promise.all([
+    getUnivers(),
+    getCollections(),
+    getLatestCreations(),
+  ]);
+
+  return (
+    <>
+      <Hero
+        title="Des créations faites main,"
+        script="pour sublimer votre quotidien."
+        paragraphs={[
+          "Résine, bougies, bijoux, accessoires de lecture et créations personnalisées : des pièces imaginées et façonnées à la main, au gré des matières, des couleurs et de mes inspirations.",
+        ]}
+        image="/images/bonbonnieres-champignon.jpg"
+        imageAlt="Trois boîtes champignon en résine, aux chapeaux bleu, rouge et noir irisé"
+      >
+        <ActionLink href="/mes-univers">Découvrir mes univers</ActionLink>
+      </Hero>
+      <ValueStrip />
+
+      <Section>
+        <div className="mb-8 grid gap-4 lg:grid-cols-2 lg:items-end">
+          <Heading
+            title="Explorer mes univers"
+            script="Plusieurs matières, un même univers créatif."
+          />
+          <p className="leading-relaxed">
+            J’aime explorer différentes matières et techniques pour imaginer des
+            objets qui apportent couleur, douceur et personnalité au quotidien.
+          </p>
+        </div>
+        <Carousel label="Mes univers">
+          {univers.map((item) => (
+            <li
+              key={item.slug}
+              className="w-60 shrink-0 snap-start xl:w-auto xl:flex-1"
+            >
+              <Link
+                href={`/mes-univers#${item.slug}`}
+                className="group flex h-full flex-col bg-cream"
+              >
+                <Photo
+                  src={item.image}
+                  alt=""
+                  sizes="15rem"
+                  className="aspect-4/3"
+                />
+                <div className="flex flex-1 flex-col gap-2 p-4">
+                  <h3 className="font-title text-lg uppercase text-navy">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed">{item.summary}</p>
+                  <span className="mt-auto flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-widest text-gold-ink group-hover:underline">
+                    Découvrir <Icon name="arrow" className="size-4" />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </Carousel>
+      </Section>
+
+      <Section className="pt-0 lg:pt-0">
+        <div className="mb-8 grid gap-4 lg:grid-cols-2 lg:items-end">
+          <Heading
+            title="Collections du moment"
+            script="Des histoires racontées en collections."
+          />
+          <p className="leading-relaxed">
+            Certaines inspirations méritent plus qu’une seule création.
+            Couleurs, matières et détails se rencontrent alors pour donner
+            naissance à des collections avec leur propre histoire.
+          </p>
+        </div>
+        <Carousel label="Collections du moment">
+          {collections.slice(0, 4).map((collection) => (
+            <CollectionCard key={collection.slug} collection={collection} />
+          ))}
+        </Carousel>
+        <ActionLink href="/collections" className="mt-6">
+          Découvrir toutes les collections
+        </ActionLink>
+      </Section>
+
+      <Section id="nouveautes" className="pt-0 lg:pt-0">
+        <div className="mb-8 grid gap-4 lg:grid-cols-2 lg:items-end">
+          <Heading
+            title="Nouveautés"
+            script="Fraîchement sorties de l’atelier."
+          />
+          <p className="leading-relaxed">
+            De nouvelles idées prennent régulièrement forme. Découvrez les
+            dernières créations qui viennent rejoindre l’univers Éclat Créatif.
+          </p>
+        </div>
+        {creations.length > 0 ? (
+          <Carousel label="Nouveautés">
+            {creations.map((creation) => (
+              <li key={creation.slug} className="w-52 shrink-0 snap-start">
+                <Photo
+                  src={creation.image}
+                  alt={creation.title}
+                  sizes="13rem"
+                  className="aspect-square"
+                />
+                <h3 className="mt-2 font-title text-navy">{creation.title}</h3>
+                <p>
+                  {creation.price.toLocaleString("fr-FR", {
+                    style: "currency",
+                    currency: "EUR",
+                  })}
+                </p>
+              </li>
+            ))}
+          </Carousel>
+        ) : (
+          <p className="border border-line bg-cream p-6">
+            Les prochaines créations sont en préparation à l’atelier.
+          </p>
+        )}
+      </Section>
+
+      <Section
+        dark
+        className="grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center"
+      >
+        <div className="space-y-5">
+          <Heading
+            dark
+            title="Éclat Lab"
+            script="Là où les idées prennent forme."
+          />
+          <Paragraphs
+            items={[
+              "Une idée, une matière, une couleur… puis viennent les essais.",
+              "Éclat Lab, c’est l’envers du décor d’Éclat Créatif : l’endroit où je teste de nouvelles techniques, expérimente les matières et donne peu à peu vie à mes prochaines créations.",
+            ]}
+          />
+          <ActionLink href="/eclat-lab" variant="gold">
+            Entrer dans Éclat Lab
+          </ActionLink>
+        </div>
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {labCards.map((title) => (
+            <li key={title} className="border border-gold/60">
+              <Photo alt="" className="aspect-3/4" />
+              <p className="p-3 text-center font-title">{title}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Slides
+        label="Sur-mesure, boutique et réseaux sociaux"
+        titles={["Le sur-mesure", "La boutique LH.ÈRE", "Éclat Créatif au quotidien"]}
+      >
+        <Panel>
+          <Heading
+            title="Le sur-mesure"
+            script="Et si nous imaginions la vôtre ?"
+          />
+          <Paragraphs
+            items={[
+              "Une couleur particulière, un prénom, un événement ou simplement une idée qui vous tient à cœur ?",
+              "Certaines créations Éclat Créatif peuvent être personnalisées ou imaginées spécialement pour vous.",
+            ]}
+          />
+          <div>
+            <ActionLink href="/sur-mesure">Découvrir le sur-mesure</ActionLink>
+          </div>
+        </Panel>
+        <Panel dark>
+          <p className="text-sm font-semibold uppercase tracking-[0.2em]">
+            Où retrouver mes créations ?
+          </p>
+          <Heading dark title="LH.ÈRE" script="La boutique" />
+          <p className="leading-relaxed">
+            Vous avez repéré une création qui vous plaît ? Retrouvez les pièces
+            actuellement disponibles, les nouveautés et les petites séries dans
+            la boutique LH.ÈRE.
+          </p>
+          <div>
+            <ShopLink variant="gold">Découvrir la boutique</ShopLink>
+          </div>
+        </Panel>
+        <Panel>
+          <Heading title="Éclat Créatif au quotidien" />
+          <p className="leading-relaxed">
+            Nouvelles créations, inspirations, essais et petits moments
+            d’atelier… Retrouvez également les coulisses d’Éclat Créatif sur les
+            réseaux.
+          </p>
+          <SocialLinks />
+        </Panel>
+      </Slides>
+    </>
+  );
+}
+
+function Panel({
+  dark = false,
+  children,
+}: {
+  dark?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={dark ? "bg-navy text-white" : "bg-cream"}>
+      <div className="mx-auto grid h-full max-w-7xl md:grid-cols-2">
+        <div className="flex flex-col justify-center gap-5 px-5 py-12 sm:px-8">
+          {children}
+        </div>
+        <Photo alt="" className="hidden min-h-80 md:block" />
+      </div>
+    </div>
+  );
+}

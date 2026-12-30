@@ -1,7 +1,7 @@
 export const seo = {
   siteName:
     process.env.NEXT_PUBLIC_APP_NAME ??
-    "Mon Site",
+    "Éclat Créatif",
 
   description:
     process.env

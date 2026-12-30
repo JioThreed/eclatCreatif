@@ -32,7 +32,7 @@ export default function Footer() {
         </p>
 
         <div className="flex gap-6">
-          <Link href="/privacy">
+          <Link href="/mentions-legales#confidentialite">
             Confidentialité
           </Link>
 

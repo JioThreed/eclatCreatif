@@ -1,6 +1,6 @@
 export const config = {
   appName:
-    process.env.NEXT_PUBLIC_APP_NAME ?? "Mon Site",
+    process.env.NEXT_PUBLIC_APP_NAME ?? "Éclat Créatif",
 
   appDescription:
     process.env.NEXT_PUBLIC_APP_DESCRIPTION,
@@ -22,6 +22,14 @@ export const config = {
 
   resendApiKey:
     process.env.RESEND_API_KEY!,
+
+  emailFrom:
+    process.env.EMAIL_FROM ??
+    "onboarding@resend.dev",
+
+  /** Boîte qui reçoit les formulaires du site. */
+  contactEmail:
+    process.env.CONTACT_EMAIL,
 
   turnstileSiteKey:
     process.env

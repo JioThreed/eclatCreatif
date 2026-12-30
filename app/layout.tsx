@@ -1,23 +1,31 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Alex_Brush, Marcellus, Mulish } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { seo } from "@/lib/seo";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const marcellus = Marcellus({
+  variable: "--font-marcellus",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const alexBrush = Alex_Brush({
+  variable: "--font-alex-brush",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const mulish = Mulish({
+  variable: "--font-mulish",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: seo.siteName,
+  title: {
+    default: seo.siteName,
+    template: `%s | ${seo.siteName}`,
+  },
   description: seo.description,
 
   openGraph: {
@@ -45,10 +53,6 @@ export const metadata: Metadata = {
     images: [seo.image],
   },
 
-  alternates: {
-    canonical: seo.url,
-  },
-
   metadataBase: new URL(
     seo.url
   ),
@@ -62,18 +66,13 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${marcellus.variable} ${alexBrush.variable} ${mulish.variable} h-full antialiased`}
     >
       <body className="min-h-screen flex flex-col">
         <Providers>
-          <Header />
-
-          <main className="flex-1">
-            {children}
-          </main>
-
-          <Footer />
+          {children}
         </Providers>
       </body>
     </html>

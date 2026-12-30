@@ -18,7 +18,7 @@ export async function proxy(
     if (!token) {
       return NextResponse.redirect(
         new URL(
-          "/",
+          "/login",
           request.url
         )
       );

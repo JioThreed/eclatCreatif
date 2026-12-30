@@ -13,7 +13,7 @@ export default function Providers({
     <SessionProvider>
       <ThemeProvider
         attribute="class"
-        defaultTheme="system"
+        defaultTheme="light"
         enableSystem
       >
         {children}

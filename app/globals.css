@@ -1,26 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Charte Éclat Créatif */
+  --background: #f8f5f0;
+  --foreground: #000000;
 
-  --card: #ffffff;
-  --card-foreground: #171717;
+  --card: #f6ede4;
+  --card-foreground: #000000;
 
-  --border: #e5e7eb;
+  --border: #e4d9ca;
 
-  --muted: #f4f4f5;
-  --muted-foreground: #6b7280;
+  --muted: #f1e8dc;
+  --muted-foreground: #5f5a52;
 
-  --primary: #2563eb;
+  --primary: #081e35;
   --primary-foreground: #ffffff;
-
-  --color-primary: #081e35;
-  --color-background: #f8f5f0;
-  --color-card: #f6ede4;
-  --color-accent: #aa8945;
-  --color-text: #000000;
-  --color-text-inverse: #ffffff;
 }
 
 .dark {
@@ -85,10 +79,39 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+
+  /* Couleurs fixes du site public */
+  --color-navy: #081e35;
+  --color-sand: #f8f5f0;
+  --color-cream: #f6ede4;
+  --color-gold: #aa8945;
+  /* Doré assombri pour les petits textes sur fond clair (contraste AA) */
+  --color-gold-ink: #80652d;
+  --color-ink: #000000;
+  --color-line: #e4d9ca;
+
+  --font-title: var(--font-marcellus), Georgia, serif;
+  --font-script: var(--font-alex-brush), cursive;
+  --font-body: var(--font-mulish), Arial, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+dialog::backdrop {
+  background: rgb(8 30 53 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

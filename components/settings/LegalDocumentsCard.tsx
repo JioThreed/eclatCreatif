@@ -9,7 +9,7 @@ export default function LegalDocumentsCard() {
       <div className="space-y-4">
 
         <a
-          href="/privacy"
+          href="/mentions-legales#confidentialite"
           className="
             block
             rounded-xl

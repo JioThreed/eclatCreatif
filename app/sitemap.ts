@@ -1,17 +1,19 @@
 import { MetadataRoute } from "next";
 
-export default function sitemap():
-  MetadataRoute.Sitemap {
+import { seo } from "@/lib/seo";
 
-  return [
-    {
-      url:
-        process.env
-          .NEXT_PUBLIC_APP_URL ??
-        "",
+const pages = [
+  "",
+  "/mes-univers",
+  "/collections",
+  "/eclat-lab",
+  "/sur-mesure",
+  "/a-propos",
+  "/infos",
+  "/mentions-legales",
+  "/cgv",
+];
 
-      lastModified:
-        new Date(),
-    },
-  ];
+export default function sitemap(): MetadataRoute.Sitemap {
+  return pages.map((path) => ({ url: `${seo.url}${path}` }));
 }
