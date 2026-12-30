@@ -3,8 +3,8 @@ import Heading from "@/components/site/Heading";
 import Paragraphs from "@/components/site/Paragraphs";
 import ShopLink from "@/components/site/ShopLink";
 import Slides from "@/components/site/Slides";
-import SocialLinks from "@/components/site/SocialLinks";
-import HomeSlidePanel from "./HomeSlidePanel";
+import PhotoSection from "@/components/site/PhotoSection";
+import HomeSlideSocial from "./HomeSlideSocial";
 
 type Props = {
   // Trouve l'adresse d'une photo choisie dans le back-office
@@ -23,7 +23,7 @@ export default function HomeSlides({ photo }: Props) {
       ]}
     >
       {/* Le sur-mesure */}
-      <HomeSlidePanel image={photo("slide.sur-mesure")}>
+      <PhotoSection image={photo("slide.sur-mesure")}>
         <Heading
           title="Le sur-mesure"
           script="Et si nous imaginions la vôtre ?"
@@ -41,10 +41,10 @@ export default function HomeSlides({ photo }: Props) {
             Découvrir le sur-mesure
           </ActionLink>
         </div>
-      </HomeSlidePanel>
+      </PhotoSection>
 
       {/* La boutique */}
-      <HomeSlidePanel dark image={photo("slide.boutique")}>
+      <PhotoSection color="navy" image={photo("slide.boutique")}>
         <p
           className="
             text-sm
@@ -69,20 +69,10 @@ export default function HomeSlides({ photo }: Props) {
             Découvrir la boutique
           </ShopLink>
         </div>
-      </HomeSlidePanel>
+      </PhotoSection>
 
       {/* Les réseaux sociaux */}
-      <HomeSlidePanel image={photo("slide.reseaux")}>
-        <Heading title="Éclat Créatif au quotidien" />
-
-        <p className="leading-relaxed">
-          Nouvelles créations, inspirations, essais et petits
-          moments d’atelier… Retrouvez également les coulisses
-          d’Éclat Créatif sur les réseaux.
-        </p>
-
-        <SocialLinks />
-      </HomeSlidePanel>
+      <HomeSlideSocial photo={photo} />
     </Slides>
   );
 }

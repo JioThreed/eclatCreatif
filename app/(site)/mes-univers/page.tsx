@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 
-import ActionLink from "@/components/site/ActionLink";
-import { actionClass } from "@/lib/action-style";
-import CollectionCard from "@/components/site/CollectionCard";
-import Carousel from "@/components/site/Carousel";
-import Hero from "@/components/site/Hero";
-import Icon from "@/components/site/Icon";
-import Photo from "@/components/site/Photo";
-import Heading from "@/components/site/Heading";
-import Paragraphs from "@/components/site/Paragraphs";
-import Section from "@/components/site/Section";
-import TrackedLink from "@/components/site/TrackedLink";
-import ValueStrip from "@/components/site/ValueStrip";
-import { getCollections, getUnivers } from "@/lib/catalog";
+import {
+  getCollections,
+  getUnivers,
+  searchCreations,
+} from "@/lib/catalog";
 import { toParagraphs } from "@/lib/format";
 import { getPhotos } from "@/lib/settings";
+import ActionLink from "@/components/site/ActionLink";
+import Heading from "@/components/site/Heading";
+import Hero from "@/components/site/Hero";
+import Photo from "@/components/site/Photo";
+import ScriptNote from "@/components/site/ScriptNote";
+import Section from "@/components/site/Section";
+import Showcase, {
+  type ShowcaseLayout,
+} from "@/components/site/Showcase";
+import ValueStrip from "@/components/site/ValueStrip";
+import UniversStory from "@/components/site/univers/UniversStory";
 
 export const metadata: Metadata = {
   title: "Mes univers",
@@ -22,22 +25,41 @@ export const metadata: Metadata = {
     "Résine, cire, matières minérales : découvrez les univers et les matières d’Éclat Créatif.",
 };
 
+// Disposition selon la « position de la photo » choisie dans le back-office
+const layouts: Record<string, ShowcaseLayout> = {
+  left: "photo-text-minis",
+  center: "minis-photo-text",
+  right: "text-photo-minis",
+};
+
 /** Page « Mes univers ». */
 export default async function UniversPage() {
-  const [univers, collections, photo] = await Promise.all([
+  const [allUnivers, collections, photo] = await Promise.all([
     getUnivers(),
     getCollections(),
     getPhotos(),
   ]);
 
-  // Noms des collections, cités dans le texte du bas de page
-  const names = collections.slice(0, 5).map((item) => item.title);
+  // Chaque univers, avec ses trois créations les plus consultées
+  const univers = await Promise.all(
+    allUnivers.map(async (item) => ({
+      ...item,
+      creations: (
+        await searchCreations({
+          univers: [item.slug],
+          sort: "populaires",
+          take: 3,
+        })
+      ).items,
+    }))
+  );
 
   return (
     <>
       {/* Haut de page */}
       <Hero
         image={photo("hero.univers")}
+        note={["Des matières", "qui font", "du bien"]}
         eyebrow="Mes univers"
         title="Plusieurs matières,"
         script="une même envie de créer."
@@ -61,108 +83,43 @@ export default async function UniversPage() {
       {/* Bandeau des valeurs */}
       <ValueStrip />
 
-      {/* Un bloc par univers, avec la photo à gauche, à droite ou au centre */}
+      {/* Un bloc par univers */}
       {univers.map((item, index) => (
-        <Section
+        <Showcase
           key={item.slug}
           id={item.slug}
-          className={`
-            grid
-            items-center
-            gap-8
-            ${
-              item.imagePosition === "center"
-                ? "max-w-4xl"
-                : "lg:grid-cols-2 lg:gap-14"
-            }
-          `}
-        >
-          <Photo
-            src={item.image}
-            alt={item.title}
-            className={`aspect-3/2 ${
-              item.imagePosition === "right" ? "lg:order-2" : ""
-            }`}
-          />
-
-          <div className="space-y-5">
-            <div>
-              <p className="font-title text-xl text-gold-ink">
-                {String(index + 1).padStart(2, "0")}.
-              </p>
-
-              <Heading
-                title={item.title}
-                script={item.subtitle}
-              />
-            </div>
-
-            <Paragraphs items={toParagraphs(item.description)} />
-
-            <TrackedLink
-              track={`univers/${item.slug}`}
-              href={`/collections?univers=${item.slug}#liste`}
-              className={actionClass()}
-            >
-              Voir les collections
-              <Icon name="arrow" className="size-4" />
-            </TrackedLink>
-          </div>
-        </Section>
+          index={index}
+          title={item.title}
+          subtitle={item.subtitle}
+          paragraphs={toParagraphs(item.description)}
+          image={item.image}
+          layout={
+            layouts[item.imagePosition] ?? "photo-text-minis"
+          }
+          creations={item.creations}
+          button={`Explorer ${item.title}`}
+          href={`/collections?univers=${item.slug}#liste`}
+          track={`univers/${item.slug}`}
+        />
       ))}
 
       {/* « Et lorsque les matières racontent une histoire… » */}
-      <Section dark>
-        <div
-          className="
-            mb-8
-            grid
-            gap-6
-            lg:grid-cols-2
-          "
-        >
-          <Heading
-            dark
-            title="Et lorsque les matières racontent une histoire…"
-          />
+      <UniversStory collections={collections} />
 
-          <div className="space-y-5">
-            <Paragraphs
-              items={[
-                "Certaines inspirations traversent les univers et donnent naissance à des ensembles imaginés autour d’une couleur, d’une matière ou d’une ambiance.",
-                `Découvrez ${names.length ? `${names.join(", ")} et ` : ""}les prochaines collections Éclat Créatif.`,
-              ]}
-            />
-
-            <ActionLink href="/collections" variant="gold">
-              Découvrir les collections
-            </ActionLink>
-          </div>
-        </div>
-
-        <Carousel label="Collections">
-          {collections.slice(0, 4).map((collection) => (
-            <CollectionCard
-              key={collection.slug}
-              collection={collection}
-            />
-          ))}
-        </Carousel>
-      </Section>
-
-      {/* « Éclat Lab » */}
+      {/* « Éclat Lab », entre deux photos */}
       <Section
         className="
           grid
           items-center
           gap-8
-          md:grid-cols-2
+          md:grid-cols-[1fr_1.4fr]
+          lg:grid-cols-[1fr_1.4fr_auto_1fr]
         "
       >
         <Photo
-          src={photo("lab.table")}
+          src={photo("hero.lab")}
           alt=""
-          className="aspect-2/1"
+          className="aspect-3/2 rounded-md"
         />
 
         <div className="space-y-5">
@@ -181,6 +138,28 @@ export default async function UniversPage() {
             Entrer dans Éclat Lab
           </ActionLink>
         </div>
+
+        <ScriptNote
+          lines={[
+            "Tester",
+            "Créer",
+            "Se tromper",
+            "Recommencer",
+            "Avancer",
+          ]}
+          className="hidden lg:block"
+        />
+
+        <Photo
+          src={photo("lab.couleurs")}
+          alt=""
+          className="
+            hidden
+            aspect-3/2
+            rounded-md
+            lg:block
+          "
+        />
       </Section>
     </>
   );

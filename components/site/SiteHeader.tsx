@@ -9,6 +9,10 @@ import { navigation } from "@/lib/site";
 import Icon from "./Icon";
 import ShopButton from "./ShopButton";
 
+// Style des icônes de l'en-tête
+const iconLink =
+  "flex size-10 items-center justify-center text-navy hover:text-gold";
+
 type Props = {
   // Lien de la boutique, réglé dans le back-office
   shopUrl: string;
@@ -44,7 +48,7 @@ export default function SiteHeader({ shopUrl }: Props) {
             lg:text-base
             ${
               active
-                ? "border-gold"
+                ? "border-navy"
                 : "border-transparent"
             }
           `}
@@ -61,14 +65,28 @@ export default function SiteHeader({ shopUrl }: Props) {
         sticky
         top-0
         z-40
-        border-b
-        border-line
         bg-sand
       "
     >
+      {/* Le bas du bandeau se fond dans la page au lieu de s'arrêter net */}
+      <div
+        className="
+          pointer-events-none
+          absolute
+          inset-x-0
+          top-full
+          h-10
+          bg-linear-to-b
+          from-sand
+          to-transparent
+        "
+      />
+
       <div
         className="
           mx-auto
+          relative
+          z-10
           flex
           h-24
           max-w-7xl
@@ -101,7 +119,33 @@ export default function SiteHeader({ shopUrl }: Props) {
           <ul className="flex gap-5 xl:gap-7">{items}</ul>
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div
+          className="
+            flex
+            items-center
+            gap-1
+            sm:gap-2
+          "
+        >
+          {/* Recherche d'une création */}
+          <Link
+            href="/creations#recherche"
+            aria-label="Rechercher une création"
+            className={iconLink}
+          >
+            <Icon name="search" className="size-6" />
+          </Link>
+
+          {/* Mène à l'administration, ou à la connexion si besoin */}
+          <Link
+            href="/admin"
+            prefetch={false}
+            aria-label="Mon compte"
+            className={`${iconLink} max-sm:hidden`}
+          >
+            <Icon name="user" className="size-6" />
+          </Link>
+
           <ShopButton
             href={shopUrl}
             className="max-[374px]:hidden"
@@ -144,8 +188,11 @@ export default function SiteHeader({ shopUrl }: Props) {
           className="
             max-h-[calc(100dvh-6rem)]
             overflow-y-auto
+            relative
+            z-10
             border-t
             border-line
+            bg-sand
             px-5
             pb-6
             sm:px-8

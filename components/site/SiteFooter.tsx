@@ -2,38 +2,42 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getSettings } from "@/lib/settings";
-import SocialLinks from "./SocialLinks";
+import ScriptNote from "./ScriptNote";
 import SiteFooterColumn from "./SiteFooterColumn";
+import SocialLinks from "./SocialLinks";
 import Sprig from "./Sprig";
 
-// Colonnes de liens vers les pages du site
-const columns = [
-  {
-    title: "Découvrir",
-    items: [
-      { href: "/mes-univers", label: "Mes univers" },
-      { href: "/collections", label: "Collections" },
-      { href: "/creations", label: "Nouveautés" },
-      { href: "/eclat-lab", label: "Éclat Lab" },
-    ],
-  },
-  {
-    title: "Aide",
-    items: [
-      { href: "/infos", label: "Livraison et retours" },
-      { href: "/mentions-legales", label: "Mentions légales" },
-      {
-        href: "/mentions-legales#confidentialite",
-        label: "Politique de confidentialité",
-      },
-      { href: "/cgv", label: "Conditions générales de vente" },
-    ],
-  },
+// Liens vers les pages du site, une liste par colonne
+const discover = [
+  { href: "/mes-univers", label: "Mes univers" },
+  { href: "/collections", label: "Collections" },
+  { href: "/creations", label: "Nouveautés" },
+  { href: "/eclat-lab", label: "Éclat Lab" },
 ];
 
-// Styles communs aux titres et aux liens
-const titleClass = "font-title text-lg text-gold";
-const linkClass = "inline-block py-1 hover:text-gold";
+const brand = [
+  { href: "/a-propos", label: "À propos" },
+  { href: "/sur-mesure", label: "Sur-mesure" },
+];
+
+const help = [
+  { href: "/infos", label: "Livraison et retours" },
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/cgv", label: "CGV" },
+];
+
+// Liens de la dernière ligne
+const legal = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  {
+    href: "/mentions-legales#confidentialite",
+    label: "Politique de confidentialité",
+  },
+  { href: "/cgv", label: "Conditions générales de vente" },
+];
+
+// Barre verticale dorée à gauche d'une colonne, sur grand écran
+const column = "lg:border-l lg:border-gold/50 lg:pl-6";
 
 /** Pied de page du site public. */
 export default async function SiteFooter() {
@@ -54,11 +58,11 @@ export default async function SiteFooter() {
       <Sprig
         className="
           absolute
-          -bottom-6
           right-4
+          bottom-10
           hidden
-          h-56
-          text-gold/25
+          h-48
+          text-gold/40
           xl:block
         "
       />
@@ -69,21 +73,22 @@ export default async function SiteFooter() {
           mx-auto
           grid
           max-w-7xl
-          gap-10
+          grid-cols-2
+          gap-x-6
+          gap-y-10
           px-5
-          py-12
-          sm:grid-cols-2
+          py-10
           sm:px-8
-          lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]
+          lg:grid-cols-[1.7fr_1fr_1fr_1fr_1.2fr_1.8fr]
         "
       >
         {/* Logo et présentation */}
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <Image
             src="/brand/logo-gold.png"
             alt="Éclat Créatif"
-            width={120}
-            height={120}
+            width={110}
+            height={110}
           />
 
           <p
@@ -103,68 +108,130 @@ export default async function SiteFooter() {
           </p>
         </div>
 
-        <SiteFooterColumn {...columns[0]} />
+        <SiteFooterColumn
+          title="Découvrir"
+          items={discover}
+          className={column}
+        />
 
-        {/* Boutique et contact */}
-        <div>
-          <h2 className={titleClass}>Boutique</h2>
+        <SiteFooterColumn
+          title="Éclat Créatif"
+          items={brand}
+          className={column}
+        />
 
-          <ul className="mt-3 space-y-1">
-            <li>
-              {shop ? (
-                <a
-                  href={shop}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={linkClass}
-                >
-                  LH.ÈRE →
-                </a>
-              ) : (
-                <span className="inline-block py-1">
-                  LH.ÈRE (bientôt)
-                </span>
-              )}
-            </li>
+        {/* Boutique */}
+        <div className={column}>
+          <h2 className="font-title text-lg text-gold">
+            Boutique
+          </h2>
 
-            <li>
-              <Link
-                href="/a-propos#contact"
-                className={linkClass}
+          <p className="mt-3">
+            {shop ? (
+              <a
+                href={shop}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block py-1 hover:text-gold"
               >
-                Contact
-              </Link>
-            </li>
-          </ul>
+                LH.ÈRE →
+              </a>
+            ) : (
+              <span className="inline-block py-1">
+                LH.ÈRE (bientôt)
+              </span>
+            )}
+          </p>
+
+          <Link
+            href="/a-propos#contact"
+            className="
+              mt-1
+              inline-block
+              py-1
+              hover:text-gold
+            "
+          >
+            Contact
+          </Link>
         </div>
 
-        <SiteFooterColumn {...columns[1]} />
+        <SiteFooterColumn
+          title="Aide"
+          items={help}
+          className={column}
+        />
 
         {/* Réseaux sociaux */}
-        <div>
-          <h2 className={`${titleClass} mb-4`}>
+        <div
+          className={`
+            col-span-2
+            lg:col-span-1
+            ${column}
+          `}
+        >
+          <h2
+            className="
+              mb-4
+              font-title
+              text-lg
+              text-gold
+            "
+          >
             Suivre l’aventure
           </h2>
 
           <SocialLinks />
+
+          <ScriptNote
+            lines={["Des idées", "plein d’éclats"]}
+            className="mt-6 hidden lg:block"
+          />
         </div>
       </div>
 
-      {/* L'année se met à jour toute seule */}
-      <p
+      {/* Dernière ligne. L'année se met à jour toute seule */}
+      <div
         className="
           relative
           border-t
-          border-white/15
+          border-gold/40
+          bg-navy
           px-5
           py-5
-          text-center
           text-xs
         "
       >
-        © {new Date().getFullYear()} Éclat Créatif · Tous droits
-        réservés
-      </p>
+        <ul
+          className="
+            flex
+            flex-col
+            items-center
+            justify-center
+            gap-y-2
+            lg:flex-row
+          "
+        >
+          <li className="px-4">
+            © {new Date().getFullYear()} Éclat Créatif · Tous
+            droits réservés
+          </li>
+
+          {legal.map((item) => (
+            <li
+              key={item.href}
+              className="border-gold/50 px-4 lg:border-l"
+            >
+              <Link
+                href={item.href}
+                className="inline-block py-1 hover:text-gold"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }

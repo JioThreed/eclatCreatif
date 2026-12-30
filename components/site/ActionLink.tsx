@@ -31,7 +31,11 @@ export default function ActionLink({
     >
       {children}
 
-      <Icon name="arrow" className="size-4" />
+      {/* Flèche vers le bas si le lien mène plus bas dans la page */}
+      <Icon
+        name={href.startsWith("#") ? "down" : "arrow"}
+        className="size-4"
+      />
     </Link>
   );
 }

@@ -1,10 +1,12 @@
 import ActionLink from "@/components/site/ActionLink";
 import Heading from "@/components/site/Heading";
+import LabCard from "@/components/site/LabCard";
 import Paragraphs from "@/components/site/Paragraphs";
-import Photo from "@/components/site/Photo";
+import ScriptNote from "@/components/site/ScriptNote";
 import Section from "@/components/site/Section";
+import Sprig from "@/components/site/Sprig";
 
-// Titres des quatre photos
+// Titres des quatre cartes
 const labCards = [
   "Test du moment",
   "En cours de création",
@@ -15,39 +17,59 @@ const labCards = [
 type Props = {
   // Trouve l'adresse d'une photo choisie dans le back-office
   photo: (key: string) => string;
+
+  // Tous les réglages, pour lire les liens des vidéos
+  settings: Record<string, string>;
 };
 
 /** Accueil : présentation d'Éclat Lab. */
-export default function HomeLab({ photo }: Props) {
+export default function HomeLab({ photo, settings }: Props) {
   return (
     <Section
       dark
       className="
         grid
-        gap-10
-        lg:grid-cols-[2fr_3fr]
+        gap-8
+        lg:grid-cols-[1.1fr_1.6fr]
         lg:items-center
+        xl:grid-cols-[1.1fr_1.6fr_auto]
       "
     >
-      <div className="space-y-5">
-        <Heading
-          dark
-          title="Éclat Lab"
-          script="Là où les idées prennent forme."
+      {/* Texte, avec une branche en décor */}
+      <div className="relative">
+        <Sprig
+          className="
+            absolute
+            right-0
+            -bottom-6
+            hidden
+            h-60
+            text-gold/25
+            lg:block
+          "
         />
 
-        <Paragraphs
-          items={[
-            "Une idée, une matière, une couleur… puis viennent les essais.",
-            "Éclat Lab, c’est l’envers du décor d’Éclat Créatif : l’endroit où je teste de nouvelles techniques, expérimente les matières et donne peu à peu vie à mes prochaines créations.",
-          ]}
-        />
+        <div className="relative space-y-5">
+          <Heading
+            dark
+            title="Éclat Lab"
+            script="Là où les idées prennent forme."
+          />
 
-        <ActionLink href="/eclat-lab" variant="gold">
-          Entrer dans Éclat Lab
-        </ActionLink>
+          <Paragraphs
+            items={[
+              "Une idée, une matière, une couleur… puis viennent les essais.",
+              "Éclat Lab, c’est l’envers du décor d’Éclat Créatif : l’endroit où je teste de nouvelles techniques, expérimente les matières et donne peu à peu vie à mes prochaines créations.",
+            ]}
+          />
+
+          <ActionLink href="/eclat-lab" variant="gold">
+            Entrer dans Éclat Lab
+          </ActionLink>
+        </div>
       </div>
 
+      {/* Cartes */}
       <ul
         className="
           grid
@@ -57,18 +79,25 @@ export default function HomeLab({ photo }: Props) {
         "
       >
         {labCards.map((title, index) => (
-          <li key={title} className="border border-gold/60">
-            <Photo
-              src={photo(`lab.${index + 1}`)}
-              alt=""
-              sizes="16rem"
-              className="aspect-3/4"
-            />
-
-            <p className="p-3 text-center font-title">{title}</p>
-          </li>
+          <LabCard
+            key={title}
+            title={title}
+            image={photo(`lab.${index + 1}`)}
+            video={settings[`lab.video.${index + 1}`]}
+          />
         ))}
       </ul>
+
+      <ScriptNote
+        lines={[
+          "Tester",
+          "Créer",
+          "Se tromper",
+          "Recommencer",
+          "Avancer",
+        ]}
+        className="hidden xl:block"
+      />
     </Section>
   );
 }

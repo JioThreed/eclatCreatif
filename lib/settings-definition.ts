@@ -151,8 +151,28 @@ export const settingGroups: SettingGroup[] = [
       ),
       photo(
         "slide.reseaux",
-        "Carrousel, réseaux sociaux",
-        "slide-quotidien"
+        "Au quotidien, photo 1",
+        "creation-bougie"
+      ),
+      photo(
+        "slide.reseaux.2",
+        "Au quotidien, photo 2",
+        "creation-coupelle"
+      ),
+      photo(
+        "slide.reseaux.3",
+        "Au quotidien, photo 3",
+        "creation-marque-pages"
+      ),
+      photo(
+        "slide.reseaux.4",
+        "Au quotidien, photo 4",
+        "creation-boucles"
+      ),
+      photo(
+        "slide.reseaux.5",
+        "Au quotidien, photo 5",
+        "creation-plateau-givre"
       ),
     ],
   },
@@ -160,14 +180,153 @@ export const settingGroups: SettingGroup[] = [
     title: "Photos : Éclat Lab",
     help: "Les quatre premières servent aussi sur la page d'accueil.",
     fields: [
-      photo("lab.1", "Test du moment", "lab-idee"),
-      photo("lab.2", "En cours de création", "lab-essais"),
-      photo("lab.3", "Nouvelle matière", "lab-ajuster"),
-      photo("lab.4", "Du test au résultat", "lab-resultat"),
+      photo("lab.1", "Test du moment", "lab-hero"),
+      photo("lab.2", "En cours de création", "option-fleurs"),
+      photo("lab.3", "Nouvelle matière", "option-couleur"),
+      photo("lab.4", "Du test au résultat", "collection-jardin"),
       photo(
         "lab.table",
         "Sur ma table en ce moment",
         "lab-table"
+      ),
+      photo(
+        "lab.couleurs",
+        "Bloc Éclat Lab de Mes univers, à droite",
+        "lab-couleurs"
+      ),
+      photo(
+        "etape.1",
+        "Du test à la création : l'idée",
+        "lab-idee"
+      ),
+      photo(
+        "etape.2",
+        "Du test à la création : les essais",
+        "lab-essais"
+      ),
+      photo(
+        "etape.3",
+        "Du test à la création : ajuster",
+        "lab-ajuster"
+      ),
+      photo(
+        "etape.4",
+        "Du test à la création : le résultat",
+        "lab-resultat"
+      ),
+      photo(
+        "experience.1",
+        "Expériences : résine",
+        "experience-resine"
+      ),
+      photo(
+        "experience.2",
+        "Expériences : bougies",
+        "experience-bougies"
+      ),
+      photo(
+        "experience.3",
+        "Expériences : jesmonite",
+        "experience-jesmonite"
+      ),
+      photo(
+        "experience.4",
+        "Expériences : inclusions",
+        "experience-inclusions"
+      ),
+      photo(
+        "experience.5",
+        "Expériences : pigments",
+        "experience-pigments"
+      ),
+      photo(
+        "experience.6",
+        "Expériences : techniques",
+        "experience-techniques"
+      ),
+      photo(
+        "eclosion.1",
+        "Histoire d'Éclosion : le repas",
+        "eclosion-repas"
+      ),
+      photo(
+        "eclosion.2",
+        "Histoire d'Éclosion : la matière",
+        "eclosion-matiere"
+      ),
+      photo(
+        "eclosion.3",
+        "Histoire d'Éclosion : les tests",
+        "eclosion-tests"
+      ),
+      photo(
+        "eclosion.4",
+        "Histoire d'Éclosion : la création",
+        "eclosion-creation"
+      ),
+      photo(
+        "eclosion.5",
+        "Histoire d'Éclosion : la collection",
+        "eclosion-collection"
+      ),
+      photo("coulisse.1", "Coulisses, photo 1", "lab-coulisses"),
+      photo(
+        "coulisse.2",
+        "Coulisses, photo 2",
+        "inspiration-couleurs"
+      ),
+      photo(
+        "coulisse.3",
+        "Coulisses, photo 3",
+        "option-creation"
+      ),
+      photo("coulisse.4", "Coulisses, photo 4", "option-details"),
+      photo(
+        "coulisse.5",
+        "Coulisses, photo 5",
+        "inspiration-details"
+      ),
+      photo("coulisse.6", "Coulisses, photo 6", "lab-couleurs"),
+      photo(
+        "lab.suite",
+        "Quelque chose se prépare",
+        "lab-a-suivre"
+      ),
+    ],
+  },
+  {
+    title: "Éclat Lab : vidéos",
+    help: "Liens facultatifs vers Instagram, TikTok ou Pinterest. Un bouton lecture apparaît sur la carte quand son lien est rempli.",
+    fields: [
+      {
+        key: "lab.video.1",
+        label: "Test du moment",
+        type: "url",
+      },
+      {
+        key: "lab.video.2",
+        label: "En cours de création",
+        type: "url",
+      },
+      {
+        key: "lab.video.3",
+        label: "Nouvelle matière",
+        type: "url",
+      },
+      {
+        key: "lab.video.4",
+        label: "Du test au résultat",
+        type: "url",
+      },
+    ],
+  },
+  {
+    title: "Photos : collections",
+    fields: [
+      photo(
+        "collections.demain",
+        "Et demain…",
+        "collection-demain"
       ),
     ],
   },
@@ -208,6 +367,16 @@ export const settingGroups: SettingGroup[] = [
         "occasion-fetes"
       ),
       photo("occasion.5", "Pour soi", "occasion-pour-soi"),
+      photo(
+        "mesure.essai",
+        "Une demande vraiment particulière",
+        "sur-mesure-essai"
+      ),
+      photo(
+        "mesure.cadeau",
+        "Une création déjà imaginée",
+        "sur-mesure-cadeau"
+      ),
     ],
   },
   {
@@ -221,6 +390,27 @@ export const settingGroups: SettingGroup[] = [
       photo(
         "histoire.2",
         "Mon histoire, à droite",
+        "inspiration-nature"
+      ),
+      photo(
+        "valeurs",
+        "Éclat Créatif en quelques mots",
+        "a-propos-valeurs"
+      ),
+      photo("a-propos.lab", "Bloc Éclat Lab", "lab-coulisses"),
+      photo(
+        "suivre.1",
+        "Suivre l'aventure, photo 1",
+        "creation-coupelle"
+      ),
+      photo(
+        "suivre.2",
+        "Suivre l'aventure, photo 2",
+        "creation-bougie"
+      ),
+      photo(
+        "suivre.3",
+        "Suivre l'aventure, photo 3",
         "histoire-merci"
       ),
       photo(

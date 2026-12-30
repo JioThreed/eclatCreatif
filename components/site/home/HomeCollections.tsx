@@ -2,8 +2,8 @@ import type { Collection } from "@/types/catalog";
 import ActionLink from "@/components/site/ActionLink";
 import Carousel from "@/components/site/Carousel";
 import CollectionCard from "@/components/site/CollectionCard";
-import Heading from "@/components/site/Heading";
 import Section from "@/components/site/Section";
+import HomeHeader from "./HomeHeader";
 
 type Props = {
   collections: Collection[];
@@ -13,28 +13,16 @@ type Props = {
 export default function HomeCollections({ collections }: Props) {
   return (
     <Section className="pt-0 lg:pt-0">
-      {/* Titre et présentation */}
-      <div
-        className="
-          mb-8
-          grid
-          gap-4
-          lg:grid-cols-2
-          lg:items-end
-        "
+      {/* Titre, présentation et bouton */}
+      <HomeHeader
+        title="Collections du moment"
+        script="Des histoires racontées en collections."
+        text="Certaines inspirations méritent plus qu’une seule création. Couleurs, matières et détails se rencontrent alors pour donner naissance à des collections avec leur propre histoire."
       >
-        <Heading
-          title="Collections du moment"
-          script="Des histoires racontées en collections."
-        />
-
-        <p className="leading-relaxed">
-          Certaines inspirations méritent plus qu’une seule
-          création. Couleurs, matières et détails se rencontrent
-          alors pour donner naissance à des collections avec leur
-          propre histoire.
-        </p>
-      </div>
+        <ActionLink href="/collections">
+          Découvrir toutes les collections
+        </ActionLink>
+      </HomeHeader>
 
       {/* Cartes */}
       <Carousel label="Collections du moment">
@@ -45,10 +33,6 @@ export default function HomeCollections({ collections }: Props) {
           />
         ))}
       </Carousel>
-
-      <ActionLink href="/collections" className="mt-6">
-        Découvrir toutes les collections
-      </ActionLink>
     </Section>
   );
 }

@@ -1,7 +1,16 @@
 type Props = {
   title: string;
+
+  // Sous-titre en écriture manuscrite
   script?: string;
-  // true sur fond bleu marine : les couleurs du texte changent
+
+  // Numéro affiché devant le titre, par exemple « 01. »
+  number?: string;
+
+  // true : titre en majuscules. false : titre écrit normalement
+  upper?: boolean;
+
+  // true sur fond bleu marine : le titre devient blanc
   dark?: boolean;
 
   // Niveau du titre : h1 pour le titre de la page, h2 sinon
@@ -12,6 +21,8 @@ type Props = {
 export default function Heading({
   title,
   script,
+  number,
+  upper = true,
   dark = false,
   as: Tag = "h2",
 }: Props) {
@@ -21,35 +32,38 @@ export default function Heading({
         className={`
           font-title
           text-2xl
-          uppercase
-          tracking-wide
-          text-balance
+          text-pretty
           sm:text-3xl
           ${
+            upper
+              ? "uppercase tracking-wide"
+              : ""
+          }
+          ${
             dark
-              ? "text-gold"
+              ? "text-white"
               : "text-navy"
           }
         `}
       >
+        {number && (
+          <span className="text-gold-ink">{number}. </span>
+        )}
+
         {title}
       </Tag>
 
+      {/* Le sous-titre est toujours doré */}
       {script && (
         <p
-          className={`
+          className="
             mt-1
             font-script
             text-3xl
             leading-tight
-            text-balance
-            sm:text-4xl
-            ${
-              dark
-                ? "text-white"
-                : "text-gold"
-            }
-          `}
+            text-pretty
+            text-gold
+          "
         >
           {script}
         </p>

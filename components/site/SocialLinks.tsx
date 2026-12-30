@@ -8,49 +8,87 @@ const networks = [
   { key: "pinterest", label: "Pinterest" },
 ] as const;
 
+type Props = {
+  // true : affiche le nom du réseau à côté de son icône
+  names?: boolean;
+};
+
 /** Icônes des réseaux sociaux, grisées tant que leur lien est vide. */
-export default async function SocialLinks() {
+export default async function SocialLinks({
+  names = false,
+}: Props) {
   const links = await getSettings();
 
-  // Style commun à toutes les icônes
-  const style =
-    `
-    flex
-    size-11
-    items-center
-    justify-center
-    rounded-full
-    border
-    border-gold
-    text-gold
-  `;
-
   return (
-    <ul className="flex flex-wrap gap-3">
-      {networks.map(({ key, label }) => (
-        <li key={key}>
-          {links[key] ? (
-            <a
-              href={links[key]}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={label}
-              className={`${style} hover:bg-gold/10`}
-            >
-              <Icon name={key} className="size-5" />
-            </a>
-          ) : (
+    <ul
+      className="
+        flex
+        flex-wrap
+        gap-x-5
+        gap-y-3
+      "
+    >
+      {networks.map(({ key, label }) => {
+        const content = (
+          <>
             <span
-              role="img"
-              aria-label={`${label}, bientôt disponible`}
-              title={`${label}, bientôt disponible`}
-              className={`${style} opacity-60`}
+              className="
+                flex
+                size-11
+                items-center
+                justify-center
+                rounded-full
+                border
+                border-gold
+                text-gold
+              "
             >
               <Icon name={key} className="size-5" />
             </span>
-          )}
-        </li>
-      ))}
+
+            {names && (
+              <span className="text-sm font-semibold">
+                {label}
+              </span>
+            )}
+          </>
+        );
+
+        return (
+          <li key={key}>
+            {links[key] ? (
+              <a
+                href={links[key]}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  hover:opacity-80
+                "
+              >
+                {content}
+              </a>
+            ) : (
+              <span
+                role="img"
+                aria-label={`${label}, bientôt disponible`}
+                title={`${label}, bientôt disponible`}
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  opacity-70
+                "
+              >
+                {content}
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

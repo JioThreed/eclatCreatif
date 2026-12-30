@@ -8,12 +8,19 @@ type Props = {
   // Nom du carrousel, lu aux personnes malvoyantes
   label: string;
 
+  // true sur fond bleu marine : pas de bandeau beige derrière les cartes
+  dark?: boolean;
+
   // Les cartes, dans des balises <li>
   children: React.ReactNode;
 };
 
 /** Rangée de cartes défilante ; les flèches n'apparaissent que si besoin. */
-export default function Carousel({ label, children }: Props) {
+export default function Carousel({
+  label,
+  dark = false,
+  children,
+}: Props) {
   // La liste qui défile
   const track = useRef<HTMLUListElement>(null);
   // Sommes-nous au début ou à la fin de la liste ?
@@ -34,9 +41,13 @@ export default function Carousel({ label, children }: Props) {
           element.scrollWidth - 4,
       });
 
-    // Recalcule quand la largeur change, puis à chaque défilement
+    // Recalcule quand la largeur du carrousel ou d'une carte change,
+    // puis à chaque défilement
     const observer = new ResizeObserver(update);
     observer.observe(element);
+    for (const card of element.children) {
+      observer.observe(card);
+    }
     element.addEventListener("scroll", update, { passive: true });
 
     return () => {
@@ -53,22 +64,40 @@ export default function Carousel({ label, children }: Props) {
     });
   }
 
-  // Style commun aux deux flèches
+  // Style commun aux deux flèches, posées sur les bords du carrousel
   const button = `
+    absolute
+    top-1/2
+    z-10
     flex
     size-11
+    -translate-y-1/2
     items-center
     justify-center
     rounded-full
     border
     border-gold
-    text-gold
-    transition-opacity
-    disabled:opacity-30
+    bg-navy
+    text-white
+    shadow-lg
+    hover:bg-gold
   `;
 
   return (
-    <div role="group" aria-label={label}>
+    // Le bandeau beige foncé fait ressortir les cartes
+    <div
+      role="group"
+      aria-label={label}
+      className={`
+        relative
+        min-w-0
+        ${
+          dark
+            ? ""
+            : "rounded-lg bg-rail p-3 sm:p-5"
+        }
+      `}
+    >
       <ul
         ref={track}
         className="
@@ -77,7 +106,7 @@ export default function Carousel({ label, children }: Props) {
           gap-4
           overflow-x-auto
           scroll-smooth
-          pb-3
+          pb-2
           [scrollbar-width:none]
           motion-reduce:scroll-auto
         "
@@ -85,36 +114,27 @@ export default function Carousel({ label, children }: Props) {
         {children}
       </ul>
 
-      {/* Flèches, inutiles si toutes les cartes sont visibles */}
-      {!(edges.start && edges.end) && (
-        <div
-          className="
-            mt-2
-            flex
-            justify-end
-            gap-2
-          "
+      {/* Chaque flèche n'apparaît que s'il reste des cartes de son côté */}
+      {!edges.start && (
+        <button
+          type="button"
+          aria-label="Voir les précédents"
+          onClick={() => move(-1)}
+          className={`${button} left-1`}
         >
-          <button
-            type="button"
-            aria-label="Voir les précédents"
-            disabled={edges.start}
-            onClick={() => move(-1)}
-            className={button}
-          >
-            <Icon name="left" className="size-5" />
-          </button>
+          <Icon name="left" className="size-5" />
+        </button>
+      )}
 
-          <button
-            type="button"
-            aria-label="Voir les suivants"
-            disabled={edges.end}
-            onClick={() => move(1)}
-            className={button}
-          >
-            <Icon name="arrow" className="size-5" />
-          </button>
-        </div>
+      {!edges.end && (
+        <button
+          type="button"
+          aria-label="Voir les suivants"
+          onClick={() => move(1)}
+          className={`${button} right-1`}
+        >
+          <Icon name="arrow" className="size-5" />
+        </button>
       )}
     </div>
   );

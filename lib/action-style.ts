@@ -3,7 +3,7 @@
 // Les trois couleurs possibles
 const variants = {
   navy: "bg-navy text-white hover:bg-navy/90",
-  gold: "bg-gold text-navy hover:bg-gold/90",
+  gold: "bg-gold text-white hover:bg-gold/90",
   outline: "border border-gold text-navy hover:bg-cream",
 };
 

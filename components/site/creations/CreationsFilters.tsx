@@ -9,8 +9,7 @@ import { actionClass } from "@/lib/action-style";
 import { sorts } from "@/lib/catalog";
 
 // Style commun aux champs
-const control =
-  `
+const control = `
     mt-1
     block
     min-h-11
@@ -54,6 +53,7 @@ export default function CreationsFilters({
 
   return (
     <form
+      id="recherche"
       action="/creations"
       className="
         mt-8

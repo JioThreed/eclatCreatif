@@ -17,6 +17,7 @@ export default function CollectionCard({ collection }: Props) {
         snap-start
         sm:w-72
         xl:w-auto
+        xl:min-w-0
         xl:flex-1
       "
     >
@@ -28,8 +29,13 @@ export default function CollectionCard({ collection }: Props) {
           flex
           h-full
           flex-col
-          bg-cream
           text-ink
+          overflow-hidden
+          rounded-md
+          border
+          border-gold/40
+          bg-cream
+          shadow-md
         "
       >
         <Photo
@@ -73,7 +79,7 @@ export default function CollectionCard({ collection }: Props) {
               self-end
               rounded-full
               bg-gold
-              text-navy
+              text-white
               transition-transform
               group-hover:translate-x-1
             "

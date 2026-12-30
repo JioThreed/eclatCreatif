@@ -84,6 +84,8 @@
   --color-navy: #081e35;
   --color-sand: #f8f5f0;
   --color-cream: #f6ede4;
+  /* Bandeau derrière les carrousels, pour faire ressortir les cartes */
+  --color-rail: #e6d6c1;
   --color-gold: #aa8945;
   /* Doré assombri pour les petits textes sur fond clair (contraste AA) */
   --color-gold-ink: #80652d;

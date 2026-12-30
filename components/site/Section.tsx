@@ -23,9 +23,9 @@ export default function Section({
           mx-auto
           max-w-7xl
           px-5
-          py-12
+          py-10
           sm:px-8
-          lg:py-16
+          lg:py-12
           ${className}
         `}
       >

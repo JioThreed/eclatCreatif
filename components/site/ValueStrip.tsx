@@ -31,7 +31,6 @@ export default function ValueStrip() {
           grid
           max-w-7xl
           grid-cols-2
-          gap-x-4
           gap-y-6
           px-5
           py-6
@@ -40,9 +39,20 @@ export default function ValueStrip() {
         "
       >
         {values.map((value) => (
+          // Une barre verticale sépare chaque valeur de la suivante
           <li
             key={value.title}
-            className="flex items-center gap-3"
+            className="
+              flex
+              items-center
+              gap-3
+              border-gold/50
+              px-3
+              even:border-l
+              lg:justify-center
+              lg:border-l
+              lg:first:border-l-0
+            "
           >
             <Icon
               name={value.icon}

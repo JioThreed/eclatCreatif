@@ -175,11 +175,13 @@ export default function AdminUniversForm({ univers }: Props) {
           value={imagePosition}
           onChange={(e) => setImagePosition(e.target.value)}
         >
-          <option value="left">À gauche</option>
+          <option value="left">À gauche du texte</option>
 
-          <option value="center">Au centre</option>
+          <option value="center">
+            Au centre, entre les petites photos et le texte
+          </option>
 
-          <option value="right">À droite</option>
+          <option value="right">À droite du texte</option>
         </Select>
       </AdminField>
 

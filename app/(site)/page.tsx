@@ -3,7 +3,7 @@ import {
   getUnivers,
   searchCreations,
 } from "@/lib/catalog";
-import { getPhotos } from "@/lib/settings";
+import { getPhotos, getSettings } from "@/lib/settings";
 import ActionLink from "@/components/site/ActionLink";
 import Hero from "@/components/site/Hero";
 import ValueStrip from "@/components/site/ValueStrip";
@@ -16,24 +16,38 @@ import HomeSlides from "@/components/site/home/HomeSlides";
 /** Page d'accueil. Chaque partie a son fichier dans components/site/home. */
 export default async function HomePage() {
   // Contenus et photos du back-office, lus en même temps pour gagner du temps
-  const [univers, collections, { items: creations }, photo] =
-    await Promise.all([
-      getUnivers(),
-      getCollections(),
-      searchCreations({ take: 6 }),
-      getPhotos(),
-    ]);
+  const [
+    univers,
+    collections,
+    { items: creations },
+    photo,
+    settings,
+  ] = await Promise.all([
+    getUnivers(),
+    getCollections(),
+    searchCreations({ take: 6 }),
+    getPhotos(),
+    getSettings(),
+  ]);
 
   return (
     <>
       {/* Haut de page */}
       <Hero
+        small
         title="Des créations faites main,"
         script="pour sublimer votre quotidien."
         paragraphs={[
           "Résine, bougies, bijoux, accessoires de lecture et créations personnalisées : des pièces imaginées et façonnées à la main, au gré des matières, des couleurs et de mes inspirations.",
         ]}
         image={photo("hero.accueil")}
+        note={[
+          "Créer",
+          "Imaginer",
+          "Expérimenter",
+          "S’émerveiller",
+          "Partager",
+        ]}
       >
         <ActionLink href="/mes-univers">
           Découvrir mes univers
@@ -49,7 +63,7 @@ export default async function HomePage() {
 
       <HomeCreations creations={creations} />
 
-      <HomeLab photo={photo} />
+      <HomeLab photo={photo} settings={settings} />
 
       <HomeSlides photo={photo} />
     </>

@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
 
+import { getPhotos } from "@/lib/settings";
 import FormDialog from "@/components/forms/FormDialog";
 import ActionLink from "@/components/site/ActionLink";
-import InfoCard from "@/components/site/InfoCard";
+import FadedPhoto from "@/components/site/FadedPhoto";
+import FollowButton from "@/components/site/FollowButton";
+import Heading from "@/components/site/Heading";
 import Hero from "@/components/site/Hero";
 import Icon, { type IconName } from "@/components/site/Icon";
-import Photo from "@/components/site/Photo";
-import Heading from "@/components/site/Heading";
+import InfoCard from "@/components/site/InfoCard";
 import Paragraphs from "@/components/site/Paragraphs";
+import Photo from "@/components/site/Photo";
+import PhotoSection from "@/components/site/PhotoSection";
+import ScriptNote from "@/components/site/ScriptNote";
 import Section from "@/components/site/Section";
 import SocialLinks from "@/components/site/SocialLinks";
-import { getPhotos } from "@/lib/settings";
+import Sprig from "@/components/site/Sprig";
 
 export const metadata: Metadata = {
   title: "À propos et contact",
@@ -77,6 +82,8 @@ export default async function AProposPage() {
       {/* Haut de page */}
       <Hero
         image={photo("hero.a-propos")}
+        inline
+        note={["Créer", "Explorer", "S’inspirer", "Partager"]}
         eyebrow="À propos"
         title="Derrière"
         script="Éclat Créatif…"
@@ -84,21 +91,26 @@ export default async function AProposPage() {
           "Éclat Créatif, c’est avant tout une envie : imaginer, expérimenter et donner vie à des créations qui ne ressemblent pas tout à fait aux autres.",
           "Derrière chaque pièce, il y a des matières, des couleurs, des essais, des inspirations… et beaucoup de curiosité.",
         ]}
-      />
+      >
+        <ActionLink href="#histoire">
+          Découvrir mon univers
+        </ActionLink>
+      </Hero>
 
       {/* « Mon histoire » */}
       <Section
+        id="histoire"
         className="
           grid
           items-center
           gap-8
-          lg:grid-cols-[1fr_1.2fr_1fr]
+          lg:grid-cols-[1.3fr_1.3fr_1fr]
         "
       >
         <Photo
           src={photo("histoire.1")}
           alt=""
-          className="aspect-4/3 lg:aspect-3/4"
+          className="aspect-4/3 rounded-md lg:aspect-square"
         />
 
         <div className="space-y-5">
@@ -118,11 +130,45 @@ export default async function AProposPage() {
           />
         </div>
 
-        <Photo
-          src={photo("histoire.2")}
-          alt=""
-          className="hidden aspect-3/4 lg:block"
-        />
+        {/* Photo voilée, avec une phrase manuscrite par-dessus */}
+        <div className="relative hidden lg:block">
+          <Photo
+            src={photo("histoire.2")}
+            alt=""
+            className="aspect-3/4 rounded-md"
+          />
+
+          <div
+            className="
+              absolute
+              inset-0
+              flex
+              items-center
+              justify-center
+              rounded-md
+              bg-cream/75
+            "
+          >
+            <Sprig
+              className="
+                absolute
+                top-6
+                left-4
+                h-32
+                text-gold/60
+              "
+            />
+
+            <ScriptNote
+              lines={[
+                "Rien n’est",
+                "jamais vraiment",
+                "perdu, tout peut",
+                "devenir une idée.",
+              ]}
+            />
+          </div>
+        </div>
       </Section>
 
       {/* « Ce qui m’inspire » */}
@@ -130,9 +176,9 @@ export default async function AProposPage() {
         className="
           grid
           gap-8
-          pt-0
-          lg:grid-cols-[1fr_2.6fr]
-          lg:pt-0
+          border-t
+          border-line
+          lg:grid-cols-[1fr_2.3fr]
         "
       >
         <div className="space-y-5">
@@ -153,65 +199,104 @@ export default async function AProposPage() {
           className="
             grid
             gap-4
-            sm:grid-cols-2
-            lg:grid-cols-5
+            grid-cols-2
+            md:grid-cols-3
+            xl:grid-cols-5
           "
         >
           {inspirations.map((item, index) => (
             <InfoCard
               key={item.title}
               {...item}
+              upper
               image={photo(`inspiration.${index + 1}`)}
             />
           ))}
         </ul>
       </Section>
 
-      {/* « Éclat Créatif en quelques mots » */}
-      <Section dark>
-        <Heading
-          dark
-          title="Éclat Créatif en quelques mots"
-          script="Une façon de créer."
+      {/* « Éclat Créatif en quelques mots », avec une photo fondue à droite */}
+      <div className="relative overflow-hidden bg-navy">
+        <FadedPhoto
+          src={photo("valeurs")}
+          color="navy"
+          sizes="33vw"
+          className="
+            absolute
+            inset-y-0
+            right-0
+            hidden
+            w-1/4
+            xl:block
+          "
         />
 
-        <ul
-          className="
-            mt-8
-            grid
-            gap-8
-            sm:grid-cols-2
-            lg:grid-cols-4
-          "
-        >
-          {values.map((item) => (
-            <li key={item.title}>
-              <Icon
-                name={item.icon}
-                className="size-10 text-gold"
-              />
+        <Section dark className="relative">
+          <Heading
+            dark
+            title="Éclat Créatif en quelques mots"
+            script="Une façon de créer."
+          />
 
-              <h3
+          <ul
+            className="
+              mt-6
+              grid
+              gap-y-8
+              sm:grid-cols-2
+              lg:grid-cols-4
+              xl:w-[78%]
+            "
+          >
+            {values.map((item) => (
+              // Une barre verticale sépare chaque valeur de la suivante
+              <li
+                key={item.title}
                 className="
-                  mt-3
-                  font-title
-                  text-xl
-                  text-gold
+                  border-gold/50
+                  px-4
+                  text-center
+                  sm:even:border-l
+                  lg:border-l
+                  lg:first:border-l-0
                 "
               >
-                {item.title}
-              </h3>
+                <Icon
+                  name={item.icon}
+                  className="mx-auto size-10 text-gold"
+                />
 
-              <p className="mt-2 leading-relaxed">{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
+                <h3
+                  className="
+                    mt-3
+                    text-sm
+                    uppercase
+                    tracking-wide
+                    text-gold
+                  "
+                >
+                  {item.title}
+                </h3>
 
-      {/* Éclat Lab, réseaux sociaux et contact */}
-      <Section className="grid gap-12 lg:grid-cols-2">
-        <div className="space-y-12">
-          <div className="space-y-5">
+                <p className="mt-2 text-sm leading-relaxed">
+                  {item.text}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      </div>
+
+      {/* À gauche Éclat Lab et les réseaux sociaux, à droite le contact */}
+      <Section className="grid gap-8 lg:grid-cols-2">
+        <div className="space-y-8">
+          {/* Éclat Lab */}
+          <PhotoSection
+            image={photo("a-propos.lab")}
+            className="rounded-md"
+            photoClass="md:w-1/2"
+            textClass="md:w-3/5"
+          >
             <Heading
               title="Éclat Lab"
               script="Envie de voir comment naissent les idées ?"
@@ -226,34 +311,88 @@ export default async function AProposPage() {
             <ActionLink href="/eclat-lab">
               Entrer dans Éclat Lab
             </ActionLink>
-          </div>
+          </PhotoSection>
 
-          <div className="space-y-5">
-            <Heading
-              title="Suivre l’aventure"
-              script="Retrouvons-nous aussi par ici."
-            />
+          {/* Réseaux sociaux et leurs trois photos */}
+          <div
+            className="
+              grid
+              items-center
+              gap-6
+              border-t
+              border-line
+              pt-8
+              sm:grid-cols-[1.4fr_1fr]
+            "
+          >
+            <div className="space-y-5">
+              <Heading
+                title="Suivre l’aventure"
+                script="Retrouvons-nous aussi par ici."
+              />
 
-            <p className="leading-relaxed">
-              Nouvelles créations, essais, projets en cours et
-              petits moments d’atelier… suivez Éclat Créatif au
-              quotidien.
-            </p>
+              <p className="leading-relaxed">
+                Nouvelles créations, essais, projets en cours et
+                petits moments d’atelier… suivez Éclat Créatif au
+                quotidien.
+              </p>
 
-            <SocialLinks />
+              <SocialLinks />
+
+              <FollowButton />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <Photo
+                src={photo("suivre.1")}
+                alt=""
+                sizes="12rem"
+                className="aspect-square rounded-md"
+              />
+
+              <Photo
+                src={photo("suivre.2")}
+                alt=""
+                sizes="12rem"
+                className="aspect-square rounded-md"
+              />
+
+              <Photo
+                src={photo("suivre.3")}
+                alt=""
+                sizes="24rem"
+                className="col-span-2 aspect-4/3 rounded-md"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Contact */}
+        {/* Contact : le bouton ouvre le formulaire */}
         <div
           id="contact"
           className="
-            space-y-5
-            bg-cream
-            p-6
-            sm:p-10
+            relative
+            flex
+            flex-col
+            justify-center
+            gap-5
+            lg:border-l
+            lg:border-line
+            lg:pl-8
           "
         >
+          <Sprig
+            className="
+              absolute
+              top-0
+              right-0
+              hidden
+              h-36
+              text-gold/50
+              sm:block
+            "
+          />
+
           <Heading
             title="Contact"
             script="Et si nous échangions ?"
@@ -266,24 +405,43 @@ export default async function AProposPage() {
             ]}
           />
 
-          <FormDialog form="contact">Nous contacter</FormDialog>
+          <div
+            className="
+              flex
+              items-center
+              justify-between
+              gap-6
+            "
+          >
+            <FormDialog form="contact">Nous contacter</FormDialog>
+
+            <ScriptNote
+              lines={["Au plaisir", "d’échanger", "avec vous !"]}
+              className="hidden sm:block"
+            />
+          </div>
 
           <div
             className="
-              space-y-5
-              border-t
-              border-gold/50
-              pt-6
+              flex
+              gap-4
+              rounded-md
+              bg-cream
+              p-6
             "
           >
-            <p className="leading-relaxed">
-              Pour une demande de création personnalisée,
-              rendez-vous directement dans l’espace Sur-mesure.
-            </p>
+            <Icon name="heart" className="size-7 text-gold" />
 
-            <ActionLink href="/sur-mesure" variant="outline">
-              Faire une demande sur-mesure
-            </ActionLink>
+            <div className="space-y-4">
+              <p className="leading-relaxed">
+                Pour une demande de création personnalisée,
+                rendez-vous directement dans l’espace Sur-mesure.
+              </p>
+
+              <ActionLink href="/sur-mesure" variant="outline">
+                Faire une demande sur-mesure
+              </ActionLink>
+            </div>
           </div>
         </div>
       </Section>

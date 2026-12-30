@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import ActionLink from "@/components/site/ActionLink";
-import { actionClass } from "@/lib/action-style";
-import ShopLink from "@/components/site/ShopLink";
-import Hero from "@/components/site/Hero";
-import Icon from "@/components/site/Icon";
-import Photo from "@/components/site/Photo";
-import Heading from "@/components/site/Heading";
-import Section from "@/components/site/Section";
-import SocialLinks from "@/components/site/SocialLinks";
-import TrackedLink from "@/components/site/TrackedLink";
-import ValueStrip from "@/components/site/ValueStrip";
 import {
   getCollections,
   getUnivers,
   searchCreations,
 } from "@/lib/catalog";
 import { getPhotos } from "@/lib/settings";
+import ActionLink from "@/components/site/ActionLink";
+import FollowButton from "@/components/site/FollowButton";
+import Heading from "@/components/site/Heading";
+import Hero from "@/components/site/Hero";
+import PhotoSection from "@/components/site/PhotoSection";
+import ScriptNote from "@/components/site/ScriptNote";
+import Section from "@/components/site/Section";
+import ShopLink from "@/components/site/ShopLink";
+import Showcase, {
+  type ShowcaseLayout,
+} from "@/components/site/Showcase";
+import SocialLinks from "@/components/site/SocialLinks";
+import ValueStrip from "@/components/site/ValueStrip";
 
 export const metadata: Metadata = {
   title: "Collections",
   description:
     "Éclat Doré, Jardin Secret, Éclat Givré, Éclosion : les collections artisanales d’Éclat Créatif.",
 };
+
+// Dispositions utilisées à tour de rôle, dans l'ordre de la maquette
+const layouts: ShowcaseLayout[] = [
+  "text-photo-minis",
+  "minis-text-photo",
+  "photo-text-minis",
+  "minis-text-photo",
+];
 
 /** Page « Collections », avec un filtre par univers. */
 export default async function CollectionsPage({
@@ -82,6 +92,7 @@ export default async function CollectionsPage({
       {/* Haut de page */}
       <Hero
         image={photo("hero.collections")}
+        note={["Matières", "Couleurs", "Émotions", "Collections"]}
         eyebrow="Collections"
         title="Des histoires racontées"
         script="en créations."
@@ -89,13 +100,17 @@ export default async function CollectionsPage({
           "Certaines inspirations méritent plus qu’une seule pièce. Couleurs, matières, textures et détails se rencontrent alors pour donner naissance à des collections avec leur propre identité.",
           "Certaines sont douces et naturelles, d’autres plus lumineuses, plus graphiques ou plus précieuses. Chacune raconte une histoire différente.",
         ]}
-      />
+      >
+        <ActionLink href="#liste">
+          Découvrir les collections
+        </ActionLink>
+      </Hero>
 
       {/* Bandeau des valeurs */}
       <ValueStrip />
 
       {/* Filtre par univers */}
-      <Section id="liste" className="pb-0 lg:pb-0">
+      <Section id="liste" className="py-6! lg:py-6!">
         <nav aria-label="Filtrer par univers">
           <ul className="flex flex-wrap gap-2">
             <li>
@@ -140,109 +155,69 @@ export default async function CollectionsPage({
         )}
       </Section>
 
-      {/* Un bloc par collection, avec la photo une fois sur deux à droite */}
+      {/* Un bloc par collection */}
       {collections.map((collection, index) => (
-        <Section
+        <Showcase
           key={collection.slug}
           id={collection.slug}
-          className="
-            grid
-            items-center
-            gap-8
-            lg:grid-cols-2
-            lg:gap-14
-          "
-        >
-          <Photo
-            src={collection.image}
-            alt={collection.title}
-            className={`aspect-3/2 ${index % 2 === 0 ? "lg:order-2" : ""}`}
-          />
-
-          <div className="space-y-5">
-            <div>
-              <p className="font-title text-xl text-gold-ink">
-                {String(index + 1).padStart(2, "0")}.
-              </p>
-
-              <Heading
-                title={collection.title}
-                script={collection.subtitle}
-              />
-            </div>
-
-            <p className="leading-relaxed">
-              {collection.description}
-            </p>
-
-            {collection.creations.length > 0 && (
-              <ul className="grid grid-cols-3 gap-3">
-                {collection.creations.map((creation) => (
-                  <li key={creation.slug}>
-                    <Link href={`/creations/${creation.slug}`}>
-                      <Photo
-                        src={creation.images[0]}
-                        alt={creation.title}
-                        sizes="12rem"
-                        className="aspect-square"
-                      />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <TrackedLink
-              track={`collections/${collection.slug}`}
-              href={`/creations?collection=${collection.slug}`}
-              className={actionClass()}
-            >
-              Découvrir la collection
-              <Icon name="arrow" className="size-4" />
-            </TrackedLink>
-          </div>
-        </Section>
+          index={index}
+          title={collection.title}
+          subtitle={collection.subtitle}
+          paragraphs={[collection.description]}
+          image={collection.image}
+          layout={layouts[index % layouts.length]}
+          creations={collection.creations}
+          button="Découvrir la collection"
+          href={`/creations?collection=${collection.slug}`}
+          track={`collections/${collection.slug}`}
+        />
       ))}
 
-      {/* Liens vers le sur-mesure, la boutique et les réseaux */}
-      <Section
-        className="
-          grid
-          gap-px
-          bg-line
-          p-0!
-          md:grid-cols-3
-        "
+      {/* « Et demain… » */}
+      <PhotoSection
+        color="cream"
+        image={photo("collections.demain")}
+        note={
+          <ScriptNote
+            light
+            lines={[
+              "Toujours",
+              "de nouvelles",
+              "histoires",
+              "à créer…",
+            ]}
+          />
+        }
       >
-        <div
-          className="
-            space-y-5
-            bg-cream
-            p-6
-            sm:p-8
-          "
+        <Heading
+          upper={false}
+          title="Et demain…"
+          script="de nouvelles histoires."
+        />
+
+        <p className="leading-relaxed">
+          Éclat Créatif évolue au fil des saisons, des matières
+          que je découvre et des idées qui prennent forme dans
+          Éclat Lab. De nouvelles collections viendront peu à peu
+          rejoindre celles déjà existantes.
+        </p>
+
+        <ActionLink href="/eclat-lab">
+          Découvrir Éclat Lab
+        </ActionLink>
+      </PhotoSection>
+
+      {/* La boutique et les réseaux sociaux, côte à côte */}
+      <Section className="grid gap-6 lg:grid-cols-2">
+        <PhotoSection
+          image={photo("slide.boutique")}
+          className="rounded-md"
+          photoClass="md:w-1/2"
         >
-          <Heading title="Une envie particulière ?" />
-
-          <p className="leading-relaxed">
-            Certaines créations peuvent être personnalisées ou
-            imaginées spécialement pour vous.
-          </p>
-
-          <ActionLink href="/sur-mesure">
-            Découvrir le sur-mesure
-          </ActionLink>
-        </div>
-
-        <div
-          className="
-            space-y-5
-            bg-cream
-            p-6
-            sm:p-8
-          "
-        >
-          <Heading title="Une collection vous a tapé dans l’œil ?" />
+          <Heading
+            upper={false}
+            title="Une collection vous a tapé dans l’œil ?"
+          />
 
           <p className="leading-relaxed">
             Retrouvez les créations actuellement disponibles à la
@@ -250,25 +225,69 @@ export default async function CollectionsPage({
           </p>
 
           <ShopLink>Découvrir la boutique</ShopLink>
-        </div>
+        </PhotoSection>
 
         <div
           className="
-            space-y-5
-            bg-cream
-            p-6
-            sm:p-8
+            flex
+            items-center
+            justify-between
+            gap-6
+            lg:border-l
+            lg:border-line
+            lg:pl-8
           "
         >
-          <Heading title="Suivre l’aventure" />
+          <div className="space-y-5">
+            <Heading upper={false} title="Suivre l’aventure" />
+
+            <p className="leading-relaxed">
+              Nouveaux essais, prochaines matières, créations en
+              cours et annonces de collections : retrouvez les
+              coulisses sur les réseaux.
+            </p>
+
+            <SocialLinks />
+
+            <FollowButton />
+          </div>
+
+          <ScriptNote
+            lines={["Merci", "d’être ici !"]}
+            className="hidden sm:block"
+          />
+        </div>
+      </Section>
+
+      {/* « Une envie particulière ? », demandé par le cahier des charges */}
+      <Section
+        dark
+        className="
+          flex
+          flex-col
+          items-start
+          gap-5
+          md:flex-row
+          md:items-center
+          md:justify-between
+        "
+      >
+        <div className="max-w-2xl space-y-3">
+          <Heading
+            dark
+            upper={false}
+            title="Une envie particulière ?"
+          />
 
           <p className="leading-relaxed">
-            Nouveaux essais, prochaines matières et annonces de
-            collections : retrouvez les coulisses sur les réseaux.
+            Certaines créations peuvent être personnalisées ou
+            imaginées spécialement pour vous.
           </p>
-
-          <SocialLinks />
         </div>
+
+        <ActionLink href="/sur-mesure" variant="gold">
+          Découvrir le sur-mesure
+        </ActionLink>
       </Section>
     </>
   );

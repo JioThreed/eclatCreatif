@@ -3,15 +3,17 @@ import Link from "next/link";
 type Props = {
   title: string;
   items: { href: string; label: string }[];
+  className?: string;
 };
 
 /** Colonne de liens du pied de page. */
 export default function SiteFooterColumn({
   title,
   items,
+  className,
 }: Props) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="font-title text-lg text-gold">{title}</h2>
 
       <ul className="mt-3 space-y-1">

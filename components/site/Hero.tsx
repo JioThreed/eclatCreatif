@@ -1,17 +1,28 @@
-import Photo from "./Photo";
+import FadedPhoto from "./FadedPhoto";
 import Paragraphs from "./Paragraphs";
+import ScriptNote from "./ScriptNote";
 
 type Props = {
   // Petit texte au-dessus du titre
   eyebrow?: string;
+
   title: string;
 
   // Suite du titre, en écriture manuscrite
   script: string;
 
+  // true : le titre et sa suite sont sur la même ligne
+  inline?: boolean;
+
+  // true : titre plus petit et en majuscules (accueil)
+  small?: boolean;
+
   paragraphs: string[];
-  image?: string;
-  imageAlt?: string;
+
+  image: string;
+
+  // Mots manuscrits posés sur la photo
+  note?: string[];
 
   // Boutons ou texte ajoutés sous les paragraphes
   children?: React.ReactNode;
@@ -20,22 +31,24 @@ type Props = {
   dark?: boolean;
 };
 
-/** Grand bloc en haut des pages : titre, texte et photo. */
+/** Grand bloc en haut des pages : titre, texte et photo fondue. */
 export default function Hero({
   eyebrow,
   title,
   script,
+  inline = false,
+  small = false,
   paragraphs,
   image,
-  imageAlt = "",
+  note,
   children,
   dark = false,
 }: Props) {
   return (
     <section
       className={`
-        grid
-        lg:grid-cols-[2fr_3fr]
+        relative
+        overflow-hidden
         ${
           dark
             ? "bg-navy text-white"
@@ -46,86 +59,132 @@ export default function Hero({
       {/* Texte, aligné sur le reste de la page */}
       <div
         className="
+          relative
+          z-10
+          mx-auto
           flex
+          max-w-7xl
           flex-col
           justify-center
-          gap-5
           px-5
-          py-10
+          pt-12
+          pb-10
           sm:px-8
-          lg:py-16
-          xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]
+          md:min-h-[26rem]
+          lg:min-h-[30rem]
         "
       >
-        {eyebrow && (
-          <p
-            className={`
-              text-sm
-              font-semibold
-              uppercase
-              tracking-[0.2em]
-              ${
-                dark
-                  ? "text-white"
-                  : "text-navy"
-              }
-            `}
-          >
-            {eyebrow}
-          </p>
-        )}
+        <div className="space-y-5 md:w-[46%] lg:w-[40%]">
+          {eyebrow && (
+            <p
+              className={`
+                text-sm
+                font-semibold
+                uppercase
+                tracking-[0.2em]
+                ${
+                  dark
+                    ? "text-white"
+                    : "text-navy"
+                }
+              `}
+            >
+              {eyebrow}
+            </p>
+          )}
 
-        <h1>
-          <span
-            className={`
-              block
-              font-title
-              text-3xl
-              text-balance
-              sm:text-4xl
-              ${
-                dark
-                  ? "text-gold"
-                  : "text-navy"
-              }
-            `}
-          >
-            {title}
-          </span>{" "}
-          <span
-            className={`
-              mt-1
-              block
-              font-script
-              text-5xl
-              leading-none
-              text-balance
-              sm:text-6xl
-              sm:leading-none
-              ${
-                dark
-                  ? "text-white"
-                  : "text-gold"
-              }
-            `}
-          >
-            {script}
-          </span>
-        </h1>
+          <h1>
+            <span
+              className={`
+                font-title
+                text-balance
+                ${
+                  inline
+                    ? ""
+                    : "block"
+                }
+                ${
+                  small
+                    ? "text-xl uppercase tracking-[0.15em]"
+                    : "text-3xl sm:text-4xl"
+                }
+                ${
+                  dark
+                    ? "text-white"
+                    : "text-navy"
+                }
+              `}
+            >
+              {title}
+            </span>{" "}
+            {/* La suite du titre est toujours dorée */}
+            <span
+              className={`
+                font-script
+                text-5xl
+                leading-none
+                text-balance
+                text-gold
+                sm:text-6xl
+                sm:leading-none
+                ${
+                  inline
+                    ? "whitespace-nowrap sm:ml-2"
+                    : "mt-1 block"
+                }
+              `}
+            >
+              {script}
+            </span>
+          </h1>
 
-        <Paragraphs items={paragraphs} className="max-w-prose" />
+          {/* Petit trait doré */}
+          <div className="h-px w-12 bg-gold" />
 
-        {children && <div>{children}</div>}
+          <Paragraphs items={paragraphs} />
+
+          {children && <div>{children}</div>}
+        </div>
       </div>
 
-      {/* Photo */}
-      <Photo
+      {/* Photo : sous le texte sur téléphone, à droite ensuite */}
+      <FadedPhoto
         src={image}
-        alt={imageAlt}
-        preload={Boolean(image)}
-        sizes="(max-width: 1024px) 100vw, 60vw"
-        className="min-h-64 sm:min-h-80 lg:min-h-[30rem]"
+        color={dark ? "navy" : "sand"}
+        preload
+        sizes="(max-width: 768px) 100vw, 66vw"
+        className="
+          relative
+          h-72
+          md:absolute
+          md:inset-y-0
+          md:right-0
+          md:h-auto
+          md:w-[62%]
+        "
       />
+
+      {/* Mots manuscrits, sur un léger voile sombre pour rester lisibles */}
+      {note && (
+        <div
+          className="
+            absolute
+            inset-y-0
+            right-0
+            hidden
+            w-1/4
+            items-start
+            justify-center
+            bg-linear-to-l
+            from-black/55
+            to-transparent
+            pt-20
+            xl:flex
+          "
+        >
+          <ScriptNote light lines={note} />
+        </div>
+      )}
     </section>
   );
 }

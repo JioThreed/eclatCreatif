@@ -23,7 +23,12 @@ export default function CreationCard({
           flex
           h-full
           flex-col
+          overflow-hidden
+          rounded-md
+          border
+          border-gold/40
           bg-cream
+          shadow-md
         "
       >
         <Photo

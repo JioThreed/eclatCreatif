@@ -1,10 +1,11 @@
 import type { Univers } from "@/types/catalog";
+import ActionLink from "@/components/site/ActionLink";
 import Carousel from "@/components/site/Carousel";
-import Heading from "@/components/site/Heading";
 import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import Section from "@/components/site/Section";
 import TrackedLink from "@/components/site/TrackedLink";
+import HomeHeader from "./HomeHeader";
 
 type Props = {
   univers: Univers[];
@@ -14,27 +15,16 @@ type Props = {
 export default function HomeUnivers({ univers }: Props) {
   return (
     <Section>
-      {/* Titre et présentation */}
-      <div
-        className="
-          mb-8
-          grid
-          gap-4
-          lg:grid-cols-2
-          lg:items-end
-        "
+      {/* Titre, présentation et bouton */}
+      <HomeHeader
+        title="Explorer mes univers"
+        script="Plusieurs matières, un même univers créatif."
+        text="J’aime explorer différentes matières et techniques pour imaginer des objets qui apportent couleur, douceur et personnalité au quotidien."
       >
-        <Heading
-          title="Explorer mes univers"
-          script="Plusieurs matières, un même univers créatif."
-        />
-
-        <p className="leading-relaxed">
-          J’aime explorer différentes matières et techniques pour
-          imaginer des objets qui apportent couleur, douceur et
-          personnalité au quotidien.
-        </p>
-      </div>
+        <ActionLink href="/mes-univers">
+          Voir mes univers
+        </ActionLink>
+      </HomeHeader>
 
       {/* Cartes */}
       <Carousel label="Mes univers">
@@ -46,6 +36,7 @@ export default function HomeUnivers({ univers }: Props) {
               shrink-0
               snap-start
               xl:w-auto
+              xl:min-w-0
               xl:flex-1
             "
           >
@@ -57,7 +48,12 @@ export default function HomeUnivers({ univers }: Props) {
                 flex
                 h-full
                 flex-col
+                overflow-hidden
+                rounded-md
+                border
+                border-gold/40
                 bg-cream
+                shadow-md
               "
             >
               <Photo

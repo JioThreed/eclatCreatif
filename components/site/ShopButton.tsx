@@ -13,6 +13,9 @@ type Props = {
   variant?: ActionVariant;
 
   className?: string;
+
+  // Bulle d'aide affichée tant que le lien est vide
+  soon?: string;
 };
 
 /** Bouton vers la boutique, inactif tant que le lien n'est pas renseigné. */
@@ -21,21 +24,18 @@ export default function ShopButton({
   children,
   variant,
   className = "",
+  soon = "La boutique ouvre bientôt",
 }: Props) {
   const style = `${actionClass(variant)} ${className}`;
 
-  // Pas encore de lien : on affiche le bouton en grisé
+  // Pas encore de lien : le bouton s'affiche, sans mener nulle part
   if (!href) {
     return (
       <span
         role="link"
         aria-disabled="true"
-        title="La boutique ouvre bientôt"
-        className={`
-          ${style}
-          cursor-not-allowed
-          opacity-70
-        `}
+        title={soon}
+        className={`${style} cursor-not-allowed`}
       >
         {children}
 
