@@ -145,7 +145,7 @@ export async function POST(
     logger.error(
       "Reset password failed",
       {
-        error,
+        error: String(error),
       }
     );
 

@@ -14,6 +14,13 @@
 
   --primary: #2563eb;
   --primary-foreground: #ffffff;
+
+  --color-primary: #081e35;
+  --color-background: #f8f5f0;
+  --color-card: #f6ede4;
+  --color-accent: #aa8945;
+  --color-text: #000000;
+  --color-text-inverse: #ffffff;
 }
 
 .dark {

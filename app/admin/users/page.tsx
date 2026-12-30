@@ -10,23 +10,25 @@ import AdminUsersFilters from "@/components/admin/users/AdminUsersFilters";
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     status?: string;
     page?: string
-  };
+  }>;
 }) {
+  const query = await searchParams;
+
   await requirePermission("manageUsers");
 
   const search =
-    searchParams.search ?? "";
+    query.search ?? "";
 
   const status =
-    searchParams.status ?? "all";
+    query.status ?? "all";
 
   const page =
   Number(
-    searchParams.page ??
+    query.page ??
     "1"
   );
 

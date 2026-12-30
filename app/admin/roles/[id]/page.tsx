@@ -3,28 +3,30 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/permissions";
 
-import AdminRoleOverview from "@/components/admin/AdminRoleOverview";
-import AdminRolePermissions from "@/components/admin/AdminRolePermissions";
-import AdminRoleUsers from "@/components/admin/AdminRoleUsers";
-import AdminRoleActions from "@/components/admin/AdminRoleActions";
-import AdminRoleHistory from "@/components/admin/AdminRoleHistory";
+import AdminRoleOverview from "@/components/admin/roles/AdminRoleOverview";
+import AdminRolePermissions from "@/components/admin/roles/AdminRolePermissions";
+import AdminRoleUsers from "@/components/admin/roles/AdminRoleUsers";
+import AdminRoleActions from "@/components/admin/roles/AdminRoleActions";
+import AdminRoleHistory from "@/components/admin/roles/AdminRoleHistory";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export default async function RolePage({
   params,
 }: Props) {
+  const { id } = await params;
+
   await requirePermission("manageRoles");
 
   const [role, logs] =
     await Promise.all([
       prisma.userRole.findUnique({
         where: {
-          id: params.id,
+          id,
         },
 
         include: {
@@ -67,7 +69,7 @@ export default async function RolePage({
               "roleId",
             ],
             equals:
-              params.id,
+              id,
           },
         },
 

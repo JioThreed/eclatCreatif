@@ -10,11 +10,13 @@ export async function POST(
   {
     params,
   }: {
-    params: {
+    params: Promise<{
       id: string;
-    };
+    }>;
   }
 ) {
+  const { id } = await params;
+
   const session = await requirePermission("manageRoles");
 
   const body =
@@ -54,7 +56,7 @@ export async function POST(
   const user =
     await prisma.user.findUnique({
       where: {
-        id: params.id,
+        id,
       },
 
       include: {

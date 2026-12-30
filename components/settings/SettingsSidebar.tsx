@@ -1,6 +1,6 @@
 "use client";
 
-type Tab =
+export type Tab =
   | "general"
   | "appearance"
   | "security"

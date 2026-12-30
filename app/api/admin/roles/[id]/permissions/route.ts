@@ -12,11 +12,13 @@ export async function POST(
   {
     params,
   }: {
-    params: {
+    params: Promise<{
       id: string;
-    };
+    }>;
   }
 ) {
+  const { id } = await params;
+
   const session = await requirePermission("manageRoles");
 
   const body = await request.json();
@@ -51,7 +53,7 @@ export async function POST(
   const role =
     await prisma.userRole.findUnique({
       where: {
-        id: params.id,
+        id,
       },
     });
 
@@ -81,7 +83,7 @@ export async function POST(
 
   await prisma.userRole.update({
     where: {
-      id: params.id,
+      id,
     },
 
     data: {
@@ -95,7 +97,7 @@ export async function POST(
     action: "ROLE_UPDATED",
 
     metadata: {
-      roleId: params.id,
+      roleId: id,
       permissions,
     },
   });

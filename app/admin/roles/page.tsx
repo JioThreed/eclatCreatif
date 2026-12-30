@@ -3,31 +3,33 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/permissions";
 
-import AdminRolesTable from "@/components/admin/AdminRolesTable";
-import AdminRoleFilters from "@/components/admin/AdminRoleFilters";
+import AdminRolesTable from "@/components/admin/roles/AdminRolesTable";
+import AdminRoleFilters from "@/components/admin/roles/AdminRoleFilters";
 import AdminPagination from "@/components/admin/shared/AdminPagination";
 
 export default async function RolesPage({
   searchParams,
 }: {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     sort?: string;
     page?: string
-  };
+  }>;
 }) {
+  const query = await searchParams;
+
   await requirePermission("manageRoles");
 
   const search =
-    searchParams.search ?? "";
+    query.search ?? "";
 
   const sort =
-    searchParams.sort ??
+    query.sort ??
     "priority";
 
   const page =
     Number(
-      searchParams.page ?? "1"
+      query.page ?? "1"
     );
 
   const take = 25;

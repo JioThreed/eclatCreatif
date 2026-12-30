@@ -4,27 +4,29 @@ import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/permissions";
 
 import AdminPagination from "@/components/admin/shared/AdminPagination";
-import AdminLoginHistoryFilters from "@/components/admin/AdminLoginHistoryFilters";
-import AdminLoginHistoryTable from "@/components/admin/AdminLoginHistoryTable";
+import AdminLoginHistoryFilters from "@/components/admin/login-history/AdminLoginHistoryFilters";
+import AdminLoginHistoryTable from "@/components/admin/login-history/AdminLoginHistoryTable";
 
 export default async function LoginHistoryPage({
   searchParams,
 }: {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     page?: string;
-  };
+  }>;
 }) {
+  const query = await searchParams;
+
   await requirePermission(
     "manageUsers"
   );
 
   const search =
-    searchParams.search ?? "";
+    query.search ?? "";
 
   const page =
     Number(
-      searchParams.page ?? "1"
+      query.page ?? "1"
     );
 
   const take = 50;

@@ -253,7 +253,7 @@ export async function POST(
     logger.error(
       "Register failed",
       {
-        error,
+        error: String(error),
       }
     );
 

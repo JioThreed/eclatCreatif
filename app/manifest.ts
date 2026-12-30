@@ -6,12 +6,12 @@ export default function manifest():
     name:
       process.env
         .NEXT_PUBLIC_APP_NAME ??
-      "Mon Site",
+      "Éclat Créatif",
 
     short_name:
       process.env
         .NEXT_PUBLIC_APP_NAME ??
-      "Mon Site",
+      "Éclat Créatif",
 
     start_url: "/",
 

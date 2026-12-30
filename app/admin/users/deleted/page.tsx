@@ -10,21 +10,23 @@ import AdminDeletedUsersTable from "@/components/admin/deleted-users/AdminDelete
 export default async function DeletedUsersPage({
   searchParams,
 }: {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     page?: string
-  };
+  }>;
 }) {
+  const query = await searchParams;
+
   await requirePermission(
     "manageUsers"
   );
 
   const search =
-    searchParams.search ?? "";
+    query.search ?? "";
 
   const page =
   Number(
-    searchParams.page ??
+    query.page ??
     "1"
   );
 

@@ -1,4 +1,4 @@
-import UserStatusBadge from "../UserStatusBadge";
+import UserStatusBadge from "./UserStatusBadge";
 import AdminUserActions from "./AdminUserActions";
 
 type Props = {

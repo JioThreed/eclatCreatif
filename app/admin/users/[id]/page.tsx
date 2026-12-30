@@ -5,27 +5,29 @@ import { requirePermission } from "@/lib/permissions";
 
 import type { AdminUser } from "@/types/admin";
 
-import AdminUserOverview from "@/components/admin/AdminUserOverview";
-import AdminUserSecurity from "@/components/admin/AdminUserSecurity";
-import AdminUserActivity from "@/components/admin/AdminUserActivity";
-import AdminUserActionsCard from "@/components/admin/AdminUserActionsCard";
+import AdminUserOverview from "@/components/admin/users/AdminUserOverview";
+import AdminUserSecurity from "@/components/admin/users/AdminUserSecurity";
+import AdminUserActivity from "@/components/admin/users/AdminUserActivity";
+import AdminUserActionsCard from "@/components/admin/users/AdminUserActionsCard";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 export default async function AdminUserPage({
   params,
 }: Props) {
+  const { id } = await params;
+
   await requirePermission("manageUsers");
 
   const [user, roles] =
     await Promise.all([
         prisma.user.findUnique({
             where: {
-                id: params.id,
+                id,
             },
 
             include: {

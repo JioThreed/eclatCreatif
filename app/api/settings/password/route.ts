@@ -176,7 +176,7 @@ export async function POST(
     logger.error(
       "Password change failed",
       {
-        error,
+        error: String(error),
       }
     );
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import SettingsSidebar from "./SettingsSidebar";
+import SettingsSidebar, { type Tab } from "./SettingsSidebar";
 
 type Props = {
   general: React.ReactNode;
@@ -20,7 +20,7 @@ export default function SettingsLayout({
   account,
 }: Props) {
   const [activeTab, setActiveTab] =
-    useState("general");
+    useState<Tab>("general");
 
   return (
     <div className="flex gap-12">

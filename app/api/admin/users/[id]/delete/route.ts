@@ -18,11 +18,13 @@ export async function POST(
   {
     params,
   }: {
-    params: {
+    params: Promise<{
       id: string;
-    };
+    }>;
   }
 ) {
+  const { id } = await params;
+
 
   try {
 
@@ -36,7 +38,7 @@ export async function POST(
 
     const user =
       await getUserOrThrow(
-        params.id
+        id
       );
 
     ensureNotSelf(

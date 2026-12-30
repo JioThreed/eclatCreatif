@@ -1,5 +1,5 @@
-import AdminActionBadge from "../AdminActionBadge";
-import AdminJsonViewer from "../AdminJsonViewer";
+import AdminActionBadge from "./AdminActionBadge";
+import AdminJsonViewer from "./AdminJsonViewer";
 
 type Props = {
   logs: {

@@ -277,7 +277,7 @@ export async function GET(
     logger.error(
       "Cron failed",
       {
-        error,
+        error: String(error),
       }
     );
 

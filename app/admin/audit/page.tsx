@@ -10,25 +10,27 @@ import AdminPagination from "@/components/admin/shared/AdminPagination";
 export default async function AdminAuditPage({
   searchParams,
 }: {
-  searchParams: {
+  searchParams: Promise<{
     search?: string;
     action?: string;
     page?: string;
-  };
+  }>;
 }) {
+  const query = await searchParams;
+
   await requirePermission(
     "manageUsers"
   );
 
   const search =
-    searchParams.search ?? "";
+    query.search ?? "";
 
   const action =
-    searchParams.action ?? "all";
+    query.action ?? "all";
 
   const page =
     Number(
-      searchParams.page ?? "1"
+      query.page ?? "1"
     );
 
   const take = 50;
