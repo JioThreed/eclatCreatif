@@ -1,4 +1,4 @@
-/** Donne le rôle Super Administrateur à un compte existant et vérifié. */
+/** Donne le rôle Super Administrateur à un compte existant, et valide son adresse e-mail. */
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -19,7 +19,11 @@ async function main() {
 
   await prisma.user.update({
     where: { id: user.id },
-    data: { roleId: role.id },
+    data: {
+      roleId: role.id,
+      // Permet de se connecter même si l'e-mail de validation n'est pas arrivé.
+      emailVerified: user.emailVerified ?? new Date(),
+    },
   });
   console.log(`${email} est maintenant Super Administrateur.`);
 }

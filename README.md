@@ -7,8 +7,8 @@ Site vitrine et back-office de la marque Éclat Créatif (Next.js 16, Prisma, Po
 1. Copier `.env.example` en `.env` et compléter les valeurs.
 2. `npm install`, puis `npm run db:deploy` (tables) et `npm run db:seed` (rôles et contenu d'exemple).
 3. `npm run dev`, puis ouvrir http://localhost:3000.
-4. Créer un compte sur `/register`, valider l'e-mail, puis `npm run admin:promote -- adresse@exemple.fr`.
-   Recharger ensuite la page : le lien « Administration » apparaît.
+4. Créer un compte sur `/register`, puis `npm run admin:promote -- adresse@exemple.fr`.
+   Se connecter ensuite : le lien « Administration » apparaît.
 
 En développement, le site public affiche le contenu d'exemple si la base est absente.
 `npm run build` a besoin d'une base accessible.
