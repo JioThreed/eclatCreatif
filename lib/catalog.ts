@@ -1,18 +1,21 @@
-/**
- * Contenu du catalogue.
- * Ces textes viennent des maquettes du cahier des charges. Les fonctions sont
- * asynchrones pour pouvoir lire la base de données dès que le back-office
- * existera, sans modifier les pages.
- */
+import type { Prisma } from "@prisma/client";
+import { cache } from "react";
+
+import {
+  defaultCollections,
+  defaultCreations,
+  defaultUnivers,
+} from "@/lib/default-content";
+import { prisma } from "@/lib/prisma";
+
 export type Univers = {
   slug: string;
   title: string;
   subtitle: string;
   summary: string;
-  description: string[];
-  image?: string;
-  /** Côté de l'image principale, réglable depuis le back-office. */
-  imagePosition: "left" | "right";
+  description: string;
+  image: string | null;
+  imagePosition: string;
 };
 
 export type Collection = {
@@ -21,129 +24,207 @@ export type Collection = {
   subtitle: string;
   summary: string;
   description: string;
-  image?: string;
+  image: string | null;
+  univers: string[];
 };
 
 export type Creation = {
   slug: string;
   title: string;
+  description: string;
   price: number;
-  image?: string;
+  stock: number;
+  images: string[];
+  shopUrl: string | null;
+  custom: boolean;
+  univers: { slug: string; title: string } | null;
+  collections: { slug: string; title: string }[];
 };
 
-const univers: Univers[] = [
-  {
-    slug: "bijoux-accessoires",
-    title: "Bijoux & accessoires",
-    subtitle: "Des petits éclats à porter.",
-    summary:
-      "De petites créations à porter, délicates, colorées ou plus intemporelles.",
-    description: [
-      "Boucles d’oreilles, pendentifs, porte-clés et petits accessoires prennent forme autour des couleurs, des fleurs, des inclusions et des jeux de transparence.",
-      "Chaque pièce est réalisée à la main, en exemplaire unique ou en petite série.",
-    ],
-    imagePosition: "left",
-  },
-  {
-    slug: "lecture-papeterie",
-    title: "Lecture & papeterie",
-    subtitle: "Pour accompagner vos moments de lecture.",
-    summary:
-      "Marque-pages et petits accessoires imaginés pour accompagner vos moments de lecture.",
-    description: [
-      "Marque-pages en résine, accessoires et petits objets viennent se glisser entre les pages pour apporter une touche de couleur et de poésie aux moments de lecture.",
-      "Des créations à garder près de soi, à collectionner ou à offrir aux amoureux des livres.",
-    ],
-    imagePosition: "right",
-  },
-  {
-    slug: "objets-en-resine",
-    title: "Autres objets en résine",
-    subtitle: "La matière comme terrain de création.",
-    summary:
-      "Transparence, inclusions, fleurs, couleurs et jeux de lumière donnent naissance à des objets décoratifs uniques.",
-    description: [
-      "J’aime la résine pour toutes les possibilités qu’elle offre : transparence, profondeur, couleurs, fleurs, éclats, inclusions et jeux de lumière.",
-      "Vide-poches, coupelles, objets décoratifs et pièces plus inattendues prennent forme au gré de mes expérimentations et de mes inspirations.",
-    ],
-    image: "/images/bonbonnieres-champignon.jpg",
-    imagePosition: "left",
-  },
-  {
-    slug: "bougies-ambiance",
-    title: "Bougies & ambiance",
-    subtitle: "Créer une atmosphère.",
-    summary:
-      "Des créations pensées pour apporter lumière, douceur et caractère à votre intérieur.",
-    description: [
-      "Plus qu’un objet décoratif, une bougie transforme l’ambiance d’un intérieur.",
-      "Formes, couleurs et détails sont travaillés pour créer des pièces qui trouvent leur place dans la décoration, allumées ou simplement exposées.",
-    ],
-    imagePosition: "right",
-  },
-  {
-    slug: "jesmonite-matieres-minerales",
-    title: "Jesmonite & matières minérales",
-    subtitle: "Explorer de nouvelles matières.",
-    summary:
-      "Formes épurées, reliefs et textures minérales pour des objets décoratifs du quotidien.",
-    description: [
-      "Formes épurées, reliefs, textures et effets minéraux ouvrent un nouveau terrain d’expérimentation.",
-      "Entre objets décoratifs et pièces du quotidien, cet univers évolue au fil de mes recherches, de nouvelles techniques et de mes envies.",
-    ],
-    imagePosition: "left",
-  },
-];
+export const sorts = {
+  recent: "Les plus récentes",
+  populaires: "Les plus consultées",
+  "prix-croissant": "Prix croissant",
+  "prix-decroissant": "Prix décroissant",
+  nom: "Ordre alphabétique",
+} as const;
 
-const collections: Collection[] = [
-  {
-    slug: "eclat-dore",
-    title: "Éclat Doré",
-    subtitle: "Reflets d’une lumière précieuse.",
-    summary:
-      "Reflets chauds, transparence et touches dorées pour capter la lumière.",
-    description:
-      "Transparence, lumière et touches dorées se rencontrent dans une collection chaleureuse et élégante. Les inclusions dorées viennent capter la lumière et apporter à chaque création un éclat subtil, sans jamais masquer la matière.",
-  },
-  {
-    slug: "jardin-secret",
-    title: "Jardin Secret",
-    subtitle: "La nature en inspiration.",
-    summary:
-      "Fleurs, végétaux et détails délicats composent un univers inspiré par la nature.",
-    description:
-      "Fleurs, végétaux et détails délicats composent un univers coloré et vivant. Chaque création capture un fragment de nature et le transforme en objet à garder près de soi, à porter ou à offrir.",
-  },
-  {
-    slug: "eclat-givre",
-    title: "Éclat Givré",
-    subtitle: "Une touche de fraîcheur.",
-    summary:
-      "Transparences glacées, effets givrés et nuances lumineuses inspirées par la fraîcheur de l’hiver.",
-    description:
-      "Transparences glacées, effets givrés et nuances lumineuses donnent à cette collection une atmosphère douce et cristalline. Inspirée par le froid, la lumière d’hiver et les matières translucides, Éclat Givré joue avec la transparence et les reflets.",
-  },
-  {
-    slug: "eclosion",
-    title: "Éclosion",
-    subtitle: "Une matière brute, une beauté singulière.",
-    summary:
-      "Éclats d’œufs d’autruche, textures naturelles et matières minérales pour une collection douce et organique.",
-    description:
-      "Éclats de coquilles d’œufs d’autruche, textures naturelles et matières minérales s’unissent pour donner naissance à une collection douce, organique et singulière. Les irrégularités de la coquille, ses nuances et ses fragments rendent chaque pièce différente et donnent à la collection son caractère unique.",
-  },
-];
+export type Sort = keyof typeof sorts;
 
-const creations: Creation[] = [];
+export type CreationQuery = {
+  search?: string;
+  univers?: string[];
+  collection?: string;
+  sort?: Sort;
+  page?: number;
+  custom?: boolean;
+  take?: number;
+};
 
-export async function getUnivers() {
-  return univers;
+const orders: Record<Sort, Prisma.CreationOrderByWithRelationInput[]> = {
+  recent: [{ createdAt: "desc" }, { title: "asc" }],
+  populaires: [{ clicks: "desc" }, { title: "asc" }],
+  "prix-croissant": [{ price: "asc" }, { title: "asc" }],
+  "prix-decroissant": [{ price: "desc" }, { title: "asc" }],
+  nom: [{ title: "asc" }],
+};
+
+/** Les plus consultés d'abord, puis l'ordre choisi dans le back-office. */
+const byPopularity = [
+  { clicks: "desc" },
+  { position: "asc" },
+  { title: "asc" },
+] satisfies Prisma.UniversOrderByWithRelationInput[];
+
+const linkSelect = { select: { slug: true, title: true } };
+
+/**
+ * En développement, le site reste consultable sans base de données.
+ * En production, l'erreur remonte : Next.js garde alors la dernière page valide.
+ */
+async function withFallback<T>(read: () => Promise<T>, fallback: () => T) {
+  try {
+    return await read();
+  } catch (error) {
+    if (process.env.NODE_ENV === "production") throw error;
+    console.error("Catalogue illisible, contenu de départ utilisé", error);
+    return fallback();
+  }
 }
 
-export async function getCollections() {
-  return collections;
+export const getUnivers = cache(() =>
+  withFallback<Univers[]>(
+    () =>
+      prisma.univers.findMany({
+        where: { published: true },
+        orderBy: byPopularity,
+      }),
+    () => defaultUnivers
+  )
+);
+
+export const getCollections = cache(() =>
+  withFallback<Collection[]>(
+    async () => {
+      const rows = await prisma.collection.findMany({
+        where: { published: true },
+        orderBy: byPopularity,
+        include: { univers: { select: { slug: true } } },
+      });
+      return rows.map((row) => ({
+        ...row,
+        univers: row.univers.map((item) => item.slug),
+      }));
+    },
+    () =>
+      defaultCollections.map((item) => ({
+        ...item,
+        univers: defaultCreations
+          .filter((creation) => creation.collection === item.slug)
+          .map((creation) => creation.univers),
+      }))
+  )
+);
+
+const creationInclude = {
+  univers: linkSelect,
+  collections: { ...linkSelect, where: { published: true } },
+} satisfies Prisma.CreationInclude;
+
+function defaultCreationList(): Creation[] {
+  return defaultCreations.map((item) => ({
+    ...item,
+    shopUrl: null,
+    univers: defaultUnivers.find(({ slug }) => slug === item.univers) ?? null,
+    collections: defaultCollections.filter(
+      ({ slug }) => slug === item.collection
+    ),
+  }));
 }
 
-export async function getLatestCreations(limit = 6) {
-  return creations.slice(0, limit);
+export async function searchCreations({
+  search,
+  univers,
+  collection,
+  sort = "recent",
+  page = 1,
+  custom,
+  take = 12,
+}: CreationQuery): Promise<{ items: Creation[]; total: number }> {
+  const where: Prisma.CreationWhereInput = {
+    published: true,
+    custom,
+    univers: univers?.length ? { slug: { in: univers } } : undefined,
+    collections: collection ? { some: { slug: collection } } : undefined,
+    OR: search
+      ? [
+          { title: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } },
+        ]
+      : undefined,
+  };
+
+  return withFallback(
+    async () => {
+      const [items, total] = await Promise.all([
+        prisma.creation.findMany({
+          where,
+          include: creationInclude,
+          orderBy: orders[sort],
+          take,
+          skip: (page - 1) * take,
+        }),
+        prisma.creation.count({ where }),
+      ]);
+      return { items, total };
+    },
+    () => {
+      const items = defaultCreationList().filter(
+        (item) =>
+          (custom === undefined || item.custom === custom) &&
+          (!univers?.length || univers.includes(item.univers?.slug ?? "")) &&
+          (!collection ||
+            item.collections.some(({ slug }) => slug === collection)) &&
+          (!search ||
+            item.title.toLowerCase().includes(search.toLowerCase()))
+      );
+      return {
+        items: items.slice((page - 1) * take, page * take),
+        total: items.length,
+      };
+    }
+  );
+}
+
+export const getCreation = cache((slug: string) =>
+  withFallback<Creation | null>(
+    () =>
+      prisma.creation.findFirst({
+        where: { slug, published: true },
+        include: creationInclude,
+      }),
+    () => defaultCreationList().find((item) => item.slug === slug) ?? null
+  )
+);
+
+export const getFaq = cache(() =>
+  withFallback(
+    () =>
+      prisma.faq.findMany({
+        where: { published: true },
+        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      }),
+    () => []
+  )
+);
+
+export function formatPrice(cents: number) {
+  return (cents / 100).toLocaleString("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+  });
+}
+
+export function toParagraphs(text: string) {
+  return text.split(/\n\s*\n/).filter((part) => part.trim());
 }

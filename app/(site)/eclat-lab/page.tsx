@@ -5,6 +5,7 @@ import { InfoCard } from "@/components/site/Cards";
 import Hero from "@/components/site/Hero";
 import Photo from "@/components/site/Photo";
 import { Heading, Section } from "@/components/site/Section";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Éclat Lab",
@@ -44,10 +45,13 @@ const steps = [
   },
 ];
 
-export default function LabPage() {
+export default async function LabPage() {
+  const photo = await getPhotos();
+
   return (
     <>
       <Hero
+        image={photo("hero.lab")}
         dark
         title="Éclat Lab"
         script="Là où les idées prennent forme."
@@ -63,8 +67,12 @@ export default function LabPage() {
           script="Ce qui se passe en ce moment au Lab."
         />
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {experiments.map((item) => (
-            <InfoCard key={item.title} {...item} />
+          {experiments.map((item, index) => (
+            <InfoCard
+              key={item.title}
+              {...item}
+              image={photo(`lab.${index + 1}`)}
+            />
           ))}
         </ul>
       </Section>
@@ -98,7 +106,7 @@ export default function LabPage() {
             d’arriver et attendent encore de révéler leurs possibilités.
           </p>
         </div>
-        <Photo alt="" className="aspect-2/1" />
+        <Photo src={photo("lab.table")} alt="" className="aspect-2/1" />
       </Section>
 
       <Section

@@ -19,8 +19,12 @@ export default function Header() {
           mx-auto
           flex
           max-w-7xl
-          h-16
+          min-h-16
+          flex-wrap
+          gap-x-4
+          gap-y-1
           px-6
+          py-2
           items-center
           justify-between
         "

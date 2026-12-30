@@ -37,6 +37,11 @@ export default function AdminRolePermissions({
     },
 
     {
+        key: "manageContent",
+        label: "Gérer le contenu du site",
+    },
+
+    {
         key: "moderateUsers",
         label: "Modérer les utilisateurs",
     },

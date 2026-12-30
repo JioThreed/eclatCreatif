@@ -58,7 +58,7 @@ export async function POST(
   }
 
   if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
-    return fail("La photo dépasse 5 Mo.", 413);
+    return fail("La photo dépasse 4 Mo.", 413);
   }
 
   let data: FormData;
@@ -86,7 +86,7 @@ export async function POST(
     photo.size > 0
   ) {
     if (photo.size > PHOTO_MAX_BYTES) {
-      return fail("La photo dépasse 5 Mo.", 413);
+      return fail("La photo dépasse 4 Mo.", 413);
     }
 
     const content = Buffer.from(await photo.arrayBuffer());

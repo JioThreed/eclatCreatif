@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 import FormDialog from "@/components/forms/FormDialog";
+import { ActionLink } from "@/components/site/Action";
 import Photo from "@/components/site/Photo";
-import { Heading, Paragraphs } from "@/components/site/Section";
+import { Heading, Paragraphs, Section } from "@/components/site/Section";
+import { getFaq, toParagraphs } from "@/lib/catalog";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Livraison et retours",
@@ -10,14 +13,16 @@ export const metadata: Metadata = {
     "Préparation, livraison, suivi, emballage et retours des créations Éclat Créatif.",
 };
 
-export default function InfosPage() {
+export default async function InfosPage() {
+  const [photo, faq] = await Promise.all([getPhotos(), getFaq()]);
+
   return (
     <>
       <p className="bg-navy px-5 py-3 text-center text-sm uppercase tracking-widest text-white">
         Fait main en France · Livraison offerte dès 80 € · Paiement sécurisé
       </p>
 
-      <Block side="right">
+      <Block image={photo("infos.1")} side="right">
         <Heading
           as="h1"
           title="Livraison & retours"
@@ -29,7 +34,7 @@ export default function InfosPage() {
         </p>
       </Block>
 
-      <Block side="left">
+      <Block image={photo("infos.2")} side="left">
         <Heading title="Préparation de votre commande" />
         <Subtitle>Créations disponibles</Subtitle>
         <p className="leading-relaxed">
@@ -45,7 +50,7 @@ export default function InfosPage() {
         />
       </Block>
 
-      <Block side="right">
+      <Block image={photo("infos.3")} side="right">
         <Heading title="Livraison en France métropolitaine" />
         <Subtitle>Mondial Relay, Point Relais® ou Locker : 4,90 €</Subtitle>
         <p className="leading-relaxed">
@@ -64,7 +69,7 @@ export default function InfosPage() {
         </p>
       </Block>
 
-      <Block side="left">
+      <Block image={photo("infos.4")} side="left">
         <Heading title="Suivi de votre commande" />
         <p className="leading-relaxed">
           Lorsque le mode de livraison sélectionné comprend un suivi, les
@@ -73,7 +78,7 @@ export default function InfosPage() {
         </p>
       </Block>
 
-      <Block side="right">
+      <Block image={photo("infos.5")} side="right">
         <Heading title="Un emballage préparé avec soin" />
         <Paragraphs
           items={[
@@ -84,7 +89,7 @@ export default function InfosPage() {
         />
       </Block>
 
-      <Block side="left">
+      <Block image={photo("infos.6")} side="left">
         <Heading title="Retours" script="Vous avez changé d’avis ?" />
         <Paragraphs
           items={[
@@ -96,7 +101,7 @@ export default function InfosPage() {
         />
       </Block>
 
-      <Block side="right">
+      <Block image={photo("infos.7")} side="right">
         <Heading title="Créations personnalisées" />
         <Paragraphs
           items={[
@@ -106,7 +111,7 @@ export default function InfosPage() {
         />
       </Block>
 
-      <Block side="left">
+      <Block image={photo("infos.8")} side="left">
         <Heading title="Une création est arrivée endommagée ?" />
         <Paragraphs
           items={[
@@ -122,6 +127,31 @@ export default function InfosPage() {
           applicables.
         </p>
       </Block>
+
+      {faq.length > 0 && (
+        <Section id="faq">
+          <Heading title="Questions fréquentes" />
+          <div className="mt-8 max-w-3xl divide-y divide-line border-y border-line">
+            {faq.map((item) => (
+              <details key={item.id} className="group py-4">
+                <summary className="cursor-pointer font-title text-xl text-navy">
+                  {item.question}
+                </summary>
+                <Paragraphs items={toParagraphs(item.answer)} className="mt-3" />
+                {item.linkUrl && (
+                  <ActionLink
+                    href={item.linkUrl}
+                    variant="outline"
+                    className="mt-4"
+                  >
+                    {item.linkLabel || "En savoir plus"}
+                  </ActionLink>
+                )}
+              </details>
+            ))}
+          </div>
+        </Section>
+      )}
     </>
   );
 }
@@ -133,8 +163,10 @@ function Subtitle({ children }: { children: React.ReactNode }) {
 /** Bloc de texte avec une image sur un tiers, à gauche ou à droite. */
 function Block({
   side,
+  image,
   children,
 }: {
+  image: string;
   side: "left" | "right";
   children: React.ReactNode;
 }) {
@@ -148,6 +180,7 @@ function Block({
         {children}
       </div>
       <Photo
+        src={image}
         alt=""
         sizes="(max-width: 768px) 1px, 33vw"
         className={`hidden min-h-72 md:block ${

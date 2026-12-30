@@ -7,5 +7,7 @@ export type RolePermissions = {
 
   manageSettings?: boolean;
 
+  manageContent?: boolean;
+
   moderateUsers?: boolean;
 };

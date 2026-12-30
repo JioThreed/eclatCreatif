@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { links } from "@/lib/site";
 import Icon from "./Icon";
 
 const variants = {
@@ -15,7 +14,7 @@ export function actionClass(variant: ActionVariant = "navy") {
   return `inline-flex min-h-11 items-center justify-center gap-3 rounded-sm px-5 py-2.5 text-xs font-semibold uppercase tracking-widest transition-colors ${variants[variant]}`;
 }
 
-type Props = {
+export type ActionProps = {
   children: React.ReactNode;
   variant?: ActionVariant;
   className?: string;
@@ -26,7 +25,7 @@ export function ActionLink({
   children,
   variant,
   className = "",
-}: Props & { href: string }) {
+}: ActionProps & { href: string }) {
   return (
     <Link href={href} className={`${actionClass(variant)} ${className}`}>
       {children}
@@ -35,11 +34,16 @@ export function ActionLink({
   );
 }
 
-/** Lien vers la boutique (Etsy dans un premier temps). */
-export function ShopLink({ children, variant, className = "" }: Props) {
+/** Bouton vers la boutique, inactif tant que le lien n'est pas renseigné. */
+export function ShopButton({
+  href,
+  children,
+  variant,
+  className = "",
+}: ActionProps & { href: string }) {
   const style = `${actionClass(variant)} ${className}`;
 
-  if (!links.shop) {
+  if (!href) {
     return (
       <span
         role="link"
@@ -54,7 +58,7 @@ export function ShopLink({ children, variant, className = "" }: Props) {
   }
 
   return (
-    <a href={links.shop} target="_blank" rel="noreferrer" className={style}>
+    <a href={href} target="_blank" rel="noreferrer" className={style}>
       {children}
       <Icon name="arrow" className="size-4" />
     </a>

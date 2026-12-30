@@ -27,13 +27,20 @@ export default function AuthButton() {
 
   if (session?.user) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-sm font-medium">
           Bonjour{" "}
           {session.user.username ??
             session.user.name ??
             "Auteur"}
         </span>
+
+        {session.user.roleRelation &&
+          session.user.roleRelation.priority < 99 && (
+            <a href="/admin" className="underline">
+              Administration
+            </a>
+          )}
 
         <a
           href="/settings"

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/permissions";
 
+import ContentNav from "@/components/admin/content/ContentNav";
 import AdminDashboardStats from "@/components/admin/dashboard/AdminDashboardStats";
 import AdminDashboardQuickActions from "@/components/admin/dashboard/AdminDashboardQuickActions";
 import AdminDashboardLatestUsers from "@/components/admin/dashboard/AdminDashboardLatestUsers";
@@ -136,6 +137,8 @@ export default async function AdminPage() {
                 Vue d'ensemble de la plateforme.
             </p>
         </div>
+
+        <ContentNav />
 
         <AdminDashboardStats
             users={usersCount}

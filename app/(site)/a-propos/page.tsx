@@ -8,6 +8,7 @@ import Icon, { type IconName } from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import { Heading, Paragraphs, Section } from "@/components/site/Section";
 import SocialLinks from "@/components/site/SocialLinks";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "À propos et contact",
@@ -61,10 +62,13 @@ const values: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-export default function AProposPage() {
+export default async function AProposPage() {
+  const photo = await getPhotos();
+
   return (
     <>
       <Hero
+        image={photo("hero.a-propos")}
         eyebrow="À propos"
         title="Derrière"
         script="Éclat Créatif…"
@@ -75,7 +79,7 @@ export default function AProposPage() {
       />
 
       <Section className="grid items-center gap-8 lg:grid-cols-[1fr_1.2fr_1fr]">
-        <Photo alt="" className="aspect-4/3 lg:aspect-3/4" />
+        <Photo src={photo("histoire.1")} alt="" className="aspect-4/3 lg:aspect-3/4" />
         <div className="space-y-5">
           <Heading title="Mon histoire" script="Créer, essayer, imaginer…" />
           <Paragraphs
@@ -88,7 +92,7 @@ export default function AProposPage() {
             ]}
           />
         </div>
-        <Photo alt="" className="hidden aspect-3/4 lg:block" />
+        <Photo src={photo("histoire.2")} alt="" className="hidden aspect-3/4 lg:block" />
       </Section>
 
       <Section className="grid gap-8 pt-0 lg:grid-cols-[1fr_2.6fr] lg:pt-0">
@@ -101,8 +105,12 @@ export default function AProposPage() {
           </p>
         </div>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {inspirations.map((item) => (
-            <InfoCard key={item.title} {...item} />
+          {inspirations.map((item, index) => (
+            <InfoCard
+              key={item.title}
+              {...item}
+              image={photo(`inspiration.${index + 1}`)}
+            />
           ))}
         </ul>
       </Section>

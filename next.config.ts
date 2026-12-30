@@ -2,6 +2,10 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Photos envoyées depuis le back-office (réduites par le navigateur avant l'envoi)
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   async redirects() {
     return [
       {

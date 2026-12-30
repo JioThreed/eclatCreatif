@@ -1,4 +1,4 @@
-import { links } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import Icon from "./Icon";
 
 const networks = [
@@ -7,7 +7,8 @@ const networks = [
   { key: "pinterest", label: "Pinterest" },
 ] as const;
 
-export default function SocialLinks() {
+export default async function SocialLinks() {
+  const links = await getSettings();
   const style =
     "flex size-11 items-center justify-center rounded-full border border-gold text-gold";
 

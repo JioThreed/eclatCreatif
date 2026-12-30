@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { navigation } from "@/lib/site";
-import { ShopLink } from "./Action";
+import { ShopButton } from "./Action";
 import Icon from "./Icon";
 
-export default function SiteHeader() {
+export default function SiteHeader({ shopUrl }: { shopUrl: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -46,11 +46,11 @@ export default function SiteHeader() {
         </Link>
 
         <nav aria-label="Menu principal" className="hidden lg:block">
-          <ul className="flex gap-6 xl:gap-8">{items}</ul>
+          <ul className="flex gap-5 xl:gap-7">{items}</ul>
         </nav>
 
         <div className="flex items-center gap-3">
-          <ShopLink className="max-[374px]:hidden">Shop LH.ÈRE</ShopLink>
+          <ShopButton href={shopUrl} className="max-[374px]:hidden">Shop LH.ÈRE</ShopButton>
           <button
             type="button"
             aria-expanded={open}
@@ -71,7 +71,7 @@ export default function SiteHeader() {
           className="max-h-[calc(100dvh-6rem)] overflow-y-auto border-t border-line px-5 pb-6 sm:px-8 lg:hidden"
         >
           <ul>{items}</ul>
-          <ShopLink className="mt-4 w-full min-[375px]:hidden">Shop LH.ÈRE</ShopLink>
+          <ShopButton href={shopUrl} className="mt-4 w-full min-[375px]:hidden">Shop LH.ÈRE</ShopButton>
         </nav>
       )}
     </header>

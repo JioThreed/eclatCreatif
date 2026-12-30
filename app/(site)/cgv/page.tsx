@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 
 import FormDialog from "@/components/forms/FormDialog";
 import LegalArticle, { type LegalBlock } from "@/components/site/LegalArticle";
-import { legalValue } from "@/lib/site";
+import { getLegal } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Conditions générales de vente",
 };
 
-const articles: { title: string; blocks: LegalBlock[] }[] = [
+function getArticles(
+  legalValue: (key: string) => string
+): { title: string; blocks: LegalBlock[] }[] {
+  return [
   {
     title: "Identité du vendeur",
     blocks: [
@@ -146,9 +149,13 @@ const articles: { title: string; blocks: LegalBlock[] }[] = [
       "Les présentes conditions générales sont soumises au droit français, sous réserve des dispositions impératives protégeant le consommateur.",
     ],
   },
-];
+  ];
+}
 
-export default function CgvPage() {
+export default async function CgvPage() {
+  const legalValue = await getLegal();
+  const articles = getArticles(legalValue);
+
   return (
     <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
       <h1 className="font-script text-5xl text-gold">

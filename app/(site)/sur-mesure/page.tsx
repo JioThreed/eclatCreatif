@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 
 import FormDialog from "@/components/forms/FormDialog";
-import { ActionLink, ShopLink } from "@/components/site/Action";
-import { InfoCard } from "@/components/site/Cards";
+import { ActionLink } from "@/components/site/Action";
+import ShopLink from "@/components/site/ShopLink";
+import { CreationCard, InfoCard } from "@/components/site/Cards";
+import Carousel from "@/components/site/Carousel";
 import Hero from "@/components/site/Hero";
 import Icon, { type IconName } from "@/components/site/Icon";
 import { Heading, Section } from "@/components/site/Section";
 import ValueStrip from "@/components/site/ValueStrip";
+import { searchCreations } from "@/lib/catalog";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Sur-mesure",
@@ -80,10 +84,16 @@ const steps: { icon: IconName; title: string; text: string }[] = [
   },
 ];
 
-export default function SurMesurePage() {
+export default async function SurMesurePage() {
+  const [photo, { items: creations }] = await Promise.all([
+    getPhotos(),
+    searchCreations({ custom: true, sort: "populaires", take: 6 }),
+  ]);
+
   return (
     <>
       <Hero
+        image={photo("hero.sur-mesure")}
         eyebrow="Sur-mesure"
         title="Et si nous imaginions"
         script="la vôtre ?"
@@ -106,8 +116,12 @@ export default function SurMesurePage() {
           la matière, plusieurs éléments peuvent être adaptés.
         </p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {options.map((item) => (
-            <InfoCard key={item.title} {...item} />
+          {options.map((item, index) => (
+            <InfoCard
+              key={item.title}
+              {...item}
+              image={photo(`option.${index + 1}`)}
+            />
           ))}
         </ul>
       </Section>
@@ -118,8 +132,12 @@ export default function SurMesurePage() {
           script="Les petits moments comme les grandes histoires."
         />
         <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {occasions.map((item) => (
-            <InfoCard key={item.title} {...item} />
+          {occasions.map((item, index) => (
+            <InfoCard
+              key={item.title}
+              {...item}
+              image={photo(`occasion.${index + 1}`)}
+            />
           ))}
         </ul>
         <div className="mt-4 flex flex-col gap-5 border border-gold p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
@@ -166,6 +184,26 @@ export default function SurMesurePage() {
           ))}
         </ol>
       </Section>
+
+      {creations.length > 0 && (
+        <Section className="pt-0 lg:pt-0">
+          <Heading
+            title="Quelques créations personnalisées"
+            script="Imaginées pour vous."
+          />
+          <div className="mt-8">
+            <Carousel label="Créations personnalisées">
+              {creations.map((creation) => (
+                <CreationCard
+                  key={creation.slug}
+                  creation={creation}
+                  className="w-56 shrink-0 snap-start"
+                />
+              ))}
+            </Carousel>
+          </div>
+        </Section>
+      )}
 
       <Section dark className="grid gap-10 md:grid-cols-2">
         <div className="space-y-5">

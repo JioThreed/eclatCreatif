@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 
-import { ActionLink } from "@/components/site/Action";
+import { ActionLink, actionClass } from "@/components/site/Action";
 import { CollectionCard } from "@/components/site/Cards";
 import Carousel from "@/components/site/Carousel";
 import Hero from "@/components/site/Hero";
+import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import { Heading, Paragraphs, Section } from "@/components/site/Section";
+import TrackedLink from "@/components/site/TrackedLink";
 import ValueStrip from "@/components/site/ValueStrip";
-import { getCollections, getUnivers } from "@/lib/catalog";
+import { getCollections, getUnivers, toParagraphs } from "@/lib/catalog";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Mes univers",
@@ -16,15 +19,17 @@ export const metadata: Metadata = {
 };
 
 export default async function UniversPage() {
-  const [univers, collections] = await Promise.all([
+  const [univers, collections, photo] = await Promise.all([
     getUnivers(),
     getCollections(),
+    getPhotos(),
   ]);
   const names = collections.slice(0, 5).map((item) => item.title);
 
   return (
     <>
       <Hero
+        image={photo("hero.univers")}
         eyebrow="Mes univers"
         title="Plusieurs matières,"
         script="une même envie de créer."
@@ -59,8 +64,15 @@ export default async function UniversPage() {
               </p>
               <Heading title={item.title} script={item.subtitle} />
             </div>
-            <Paragraphs items={item.description} />
-            <ActionLink href="/collections">Voir les collections</ActionLink>
+            <Paragraphs items={toParagraphs(item.description)} />
+            <TrackedLink
+              track={`univers/${item.slug}`}
+              href={`/collections?univers=${item.slug}#liste`}
+              className={actionClass()}
+            >
+              Voir les collections
+              <Icon name="arrow" className="size-4" />
+            </TrackedLink>
           </div>
         </Section>
       ))}
@@ -75,7 +87,7 @@ export default async function UniversPage() {
             <Paragraphs
               items={[
                 "Certaines inspirations traversent les univers et donnent naissance à des ensembles imaginés autour d’une couleur, d’une matière ou d’une ambiance.",
-                `Découvrez ${names.join(", ")} et les prochaines collections Éclat Créatif.`,
+                `Découvrez ${names.length ? `${names.join(", ")} et ` : ""}les prochaines collections Éclat Créatif.`,
               ]}
             />
             <ActionLink href="/collections" variant="gold">
@@ -91,7 +103,7 @@ export default async function UniversPage() {
       </Section>
 
       <Section className="grid items-center gap-8 md:grid-cols-2">
-        <Photo alt="" className="aspect-2/1" />
+        <Photo src={photo("lab.table")} alt="" className="aspect-2/1" />
         <div className="space-y-5">
           <Heading
             title="Éclat Lab"

@@ -39,6 +39,11 @@ export async function POST(
               body.permissions.manageSettings
           ),
 
+      manageContent:
+          Boolean(
+              body.permissions.manageContent
+          ),
+
       moderateUsers:
           Boolean(
               body.permissions.moderateUsers

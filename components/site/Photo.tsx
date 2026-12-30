@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 type Props = {
-  src?: string;
+  src?: string | null;
   alt: string;
   className?: string;
   sizes?: string;

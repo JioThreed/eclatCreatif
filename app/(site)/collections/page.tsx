@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { ActionLink, ShopLink } from "@/components/site/Action";
+import { ActionLink, actionClass } from "@/components/site/Action";
+import ShopLink from "@/components/site/ShopLink";
 import Hero from "@/components/site/Hero";
+import Icon from "@/components/site/Icon";
 import Photo from "@/components/site/Photo";
 import { Heading, Section } from "@/components/site/Section";
 import SocialLinks from "@/components/site/SocialLinks";
+import TrackedLink from "@/components/site/TrackedLink";
 import ValueStrip from "@/components/site/ValueStrip";
-import { getCollections } from "@/lib/catalog";
+import { getCollections, getUnivers, searchCreations } from "@/lib/catalog";
+import { getPhotos } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -14,12 +19,41 @@ export const metadata: Metadata = {
     "Éclat Doré, Jardin Secret, Éclat Givré, Éclosion : les collections artisanales d’Éclat Créatif.",
 };
 
-export default async function CollectionsPage() {
-  const collections = await getCollections();
+export default async function CollectionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ univers?: string | string[] }>;
+}) {
+  const requested = (await searchParams).univers;
+  const [univers, allCollections, photo] = await Promise.all([
+    getUnivers(),
+    getCollections(),
+    getPhotos(),
+  ]);
+  const active = univers.find((item) => item.slug === requested);
+  const collections = await Promise.all(
+    allCollections
+      .filter((item) => !active || item.univers.includes(active.slug))
+      .map(async (item) => ({
+        ...item,
+        creations: (
+          await searchCreations({
+            collection: item.slug,
+            sort: "populaires",
+            take: 3,
+          })
+        ).items,
+      }))
+  );
+  const chip = (selected: boolean) =>
+    `flex min-h-11 items-center border border-gold px-4 text-sm ${
+      selected ? "bg-navy text-white" : "text-navy hover:bg-cream"
+    }`;
 
   return (
     <>
       <Hero
+        image={photo("hero.collections")}
         eyebrow="Collections"
         title="Des histoires racontées"
         script="en créations."
@@ -29,6 +63,38 @@ export default async function CollectionsPage() {
         ]}
       />
       <ValueStrip />
+
+      <Section id="liste" className="pb-0 lg:pb-0">
+        <nav aria-label="Filtrer par univers">
+          <ul className="flex flex-wrap gap-2">
+            <li>
+              <Link
+                href="/collections#liste"
+                aria-current={active ? undefined : "true"}
+                className={chip(!active)}
+              >
+                Toutes les collections
+              </Link>
+            </li>
+            {univers.map((item) => (
+              <li key={item.slug}>
+                <Link
+                  href={`/collections?univers=${item.slug}#liste`}
+                  aria-current={item === active ? "true" : undefined}
+                  className={chip(item === active)}
+                >
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {collections.length === 0 && (
+          <p className="mt-8 border border-line bg-cream p-6">
+            Aucune collection pour le moment dans cet univers.
+          </p>
+        )}
+      </Section>
 
       {collections.map((collection, index) => (
         <Section
@@ -49,6 +115,30 @@ export default async function CollectionsPage() {
               <Heading title={collection.title} script={collection.subtitle} />
             </div>
             <p className="leading-relaxed">{collection.description}</p>
+            {collection.creations.length > 0 && (
+              <ul className="grid grid-cols-3 gap-3">
+                {collection.creations.map((creation) => (
+                  <li key={creation.slug}>
+                    <Link href={`/creations/${creation.slug}`}>
+                      <Photo
+                        src={creation.images[0]}
+                        alt={creation.title}
+                        sizes="12rem"
+                        className="aspect-square"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <TrackedLink
+              track={`collections/${collection.slug}`}
+              href={`/creations?collection=${collection.slug}`}
+              className={actionClass()}
+            >
+              Découvrir la collection
+              <Icon name="arrow" className="size-4" />
+            </TrackedLink>
           </div>
         </Section>
       ))}

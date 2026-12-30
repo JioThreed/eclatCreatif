@@ -1,14 +1,14 @@
-import Link from "next/link";
-
-import type { Collection } from "@/lib/catalog";
+import { formatPrice, type Collection, type Creation } from "@/lib/catalog";
 import Photo from "./Photo";
 import Icon from "./Icon";
+import TrackedLink from "./TrackedLink";
 
 export function CollectionCard({ collection }: { collection: Collection }) {
   return (
     <li className="w-64 shrink-0 snap-start sm:w-72 xl:w-auto xl:flex-1">
-      <Link
-        href={`/collections#${collection.slug}`}
+      <TrackedLink
+        track={`collections/${collection.slug}`}
+        href={`/creations?collection=${collection.slug}`}
         className="group flex h-full flex-col bg-cream text-ink"
       >
         <Photo
@@ -26,7 +26,7 @@ export function CollectionCard({ collection }: { collection: Collection }) {
             <Icon name="arrow" className="size-4" />
           </span>
         </div>
-      </Link>
+      </TrackedLink>
     </li>
   );
 }
@@ -38,7 +38,7 @@ export function InfoCard({
 }: {
   title: string;
   text: string;
-  image?: string;
+  image: string;
 }) {
   return (
     <li className="flex flex-col bg-cream">
@@ -49,4 +49,41 @@ export function InfoCard({
       </div>
     </li>
   );
+}
+
+export function CreationCard({
+  creation,
+  className = "",
+}: {
+  creation: Creation;
+  className?: string;
+}) {
+  return (
+    <li className={className}>
+      <TrackedLink
+        track={`creations/${creation.slug}`}
+        href={`/creations/${creation.slug}`}
+        className="group flex h-full flex-col bg-cream"
+      >
+        <Photo
+          src={creation.images[0]}
+          alt=""
+          sizes="(max-width: 640px) 50vw, 20rem"
+          className="aspect-square"
+        />
+        <div className="flex flex-1 flex-col gap-1 p-4">
+          <h3 className="font-title text-lg text-navy group-hover:underline">
+            {creation.title}
+          </h3>
+          <p className="mt-auto font-semibold">{formatPrice(creation.price)}</p>
+          <p className="text-sm">{stockLabel(creation.stock)}</p>
+        </div>
+      </TrackedLink>
+    </li>
+  );
+}
+
+export function stockLabel(stock: number) {
+  if (stock <= 0) return "Épuisée";
+  return stock === 1 ? "1 disponible" : `${stock} disponibles`;
 }

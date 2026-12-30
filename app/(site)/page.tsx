@@ -1,7 +1,6 @@
-import Link from "next/link";
-
-import { ActionLink, ShopLink } from "@/components/site/Action";
-import { CollectionCard } from "@/components/site/Cards";
+import { ActionLink } from "@/components/site/Action";
+import ShopLink from "@/components/site/ShopLink";
+import { CollectionCard, CreationCard } from "@/components/site/Cards";
 import Carousel from "@/components/site/Carousel";
 import Hero from "@/components/site/Hero";
 import Icon from "@/components/site/Icon";
@@ -9,8 +8,10 @@ import Photo from "@/components/site/Photo";
 import { Heading, Paragraphs, Section } from "@/components/site/Section";
 import Slides from "@/components/site/Slides";
 import SocialLinks from "@/components/site/SocialLinks";
+import TrackedLink from "@/components/site/TrackedLink";
 import ValueStrip from "@/components/site/ValueStrip";
-import { getCollections, getLatestCreations, getUnivers } from "@/lib/catalog";
+import { getCollections, getUnivers, searchCreations } from "@/lib/catalog";
+import { getPhotos } from "@/lib/settings";
 
 const labCards = [
   "Test du moment",
@@ -20,11 +21,9 @@ const labCards = [
 ];
 
 export default async function HomePage() {
-  const [univers, collections, creations] = await Promise.all([
-    getUnivers(),
-    getCollections(),
-    getLatestCreations(),
-  ]);
+  const [univers, collections, { items: creations }, photo] = await Promise.all(
+    [getUnivers(), getCollections(), searchCreations({ take: 6 }), getPhotos()]
+  );
 
   return (
     <>
@@ -34,8 +33,7 @@ export default async function HomePage() {
         paragraphs={[
           "Résine, bougies, bijoux, accessoires de lecture et créations personnalisées : des pièces imaginées et façonnées à la main, au gré des matières, des couleurs et de mes inspirations.",
         ]}
-        image="/images/bonbonnieres-champignon.jpg"
-        imageAlt="Trois boîtes champignon en résine, aux chapeaux bleu, rouge et noir irisé"
+        image={photo("hero.accueil")}
       >
         <ActionLink href="/mes-univers">Découvrir mes univers</ActionLink>
       </Hero>
@@ -58,7 +56,8 @@ export default async function HomePage() {
               key={item.slug}
               className="w-60 shrink-0 snap-start xl:w-auto xl:flex-1"
             >
-              <Link
+              <TrackedLink
+                track={`univers/${item.slug}`}
                 href={`/mes-univers#${item.slug}`}
                 className="group flex h-full flex-col bg-cream"
               >
@@ -77,7 +76,7 @@ export default async function HomePage() {
                     Découvrir <Icon name="arrow" className="size-4" />
                   </span>
                 </div>
-              </Link>
+              </TrackedLink>
             </li>
           ))}
         </Carousel>
@@ -119,21 +118,11 @@ export default async function HomePage() {
         {creations.length > 0 ? (
           <Carousel label="Nouveautés">
             {creations.map((creation) => (
-              <li key={creation.slug} className="w-52 shrink-0 snap-start">
-                <Photo
-                  src={creation.image}
-                  alt={creation.title}
-                  sizes="13rem"
-                  className="aspect-square"
-                />
-                <h3 className="mt-2 font-title text-navy">{creation.title}</h3>
-                <p>
-                  {creation.price.toLocaleString("fr-FR", {
-                    style: "currency",
-                    currency: "EUR",
-                  })}
-                </p>
-              </li>
+              <CreationCard
+                key={creation.slug}
+                creation={creation}
+                className="w-56 shrink-0 snap-start"
+              />
             ))}
           </Carousel>
         ) : (
@@ -141,6 +130,9 @@ export default async function HomePage() {
             Les prochaines créations sont en préparation à l’atelier.
           </p>
         )}
+        <ActionLink href="/creations" className="mt-6">
+          Découvrir toutes les nouveautés
+        </ActionLink>
       </Section>
 
       <Section
@@ -164,9 +156,14 @@ export default async function HomePage() {
           </ActionLink>
         </div>
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {labCards.map((title) => (
+          {labCards.map((title, index) => (
             <li key={title} className="border border-gold/60">
-              <Photo alt="" className="aspect-3/4" />
+              <Photo
+                src={photo(`lab.${index + 1}`)}
+                alt=""
+                sizes="16rem"
+                className="aspect-3/4"
+              />
               <p className="p-3 text-center font-title">{title}</p>
             </li>
           ))}
@@ -177,7 +174,7 @@ export default async function HomePage() {
         label="Sur-mesure, boutique et réseaux sociaux"
         titles={["Le sur-mesure", "La boutique LH.ÈRE", "Éclat Créatif au quotidien"]}
       >
-        <Panel>
+        <Panel image={photo("slide.sur-mesure")}>
           <Heading
             title="Le sur-mesure"
             script="Et si nous imaginions la vôtre ?"
@@ -192,7 +189,7 @@ export default async function HomePage() {
             <ActionLink href="/sur-mesure">Découvrir le sur-mesure</ActionLink>
           </div>
         </Panel>
-        <Panel dark>
+        <Panel dark image={photo("slide.boutique")}>
           <p className="text-sm font-semibold uppercase tracking-[0.2em]">
             Où retrouver mes créations ?
           </p>
@@ -206,7 +203,7 @@ export default async function HomePage() {
             <ShopLink variant="gold">Découvrir la boutique</ShopLink>
           </div>
         </Panel>
-        <Panel>
+        <Panel image={photo("slide.reseaux")}>
           <Heading title="Éclat Créatif au quotidien" />
           <p className="leading-relaxed">
             Nouvelles créations, inspirations, essais et petits moments
@@ -222,9 +219,11 @@ export default async function HomePage() {
 
 function Panel({
   dark = false,
+  image,
   children,
 }: {
   dark?: boolean;
+  image: string;
   children: React.ReactNode;
 }) {
   return (
@@ -233,7 +232,7 @@ function Panel({
         <div className="flex flex-col justify-center gap-5 px-5 py-12 sm:px-8">
           {children}
         </div>
-        <Photo alt="" className="hidden min-h-80 md:block" />
+        <Photo src={image} alt="" className="hidden min-h-80 md:block" />
       </div>
     </div>
   );

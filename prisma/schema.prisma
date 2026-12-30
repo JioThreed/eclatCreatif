@@ -98,8 +98,8 @@ model CronExecution {
 model SystemEvent {
   id String @id @default(cuid())
 
-  level String
-  source String
+  level   String
+  source  String
   message String
 
   metadata Json?
@@ -123,34 +123,133 @@ model User {
   username     String? @unique
   passwordHash String?
 
-  name  String?
-  image String?
-  theme String @default("system")
-  accentColor String @default("blue")
+  name        String?
+  image       String?
+  theme       String  @default("system")
+  accentColor String  @default("blue")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  failedLoginAttempts Int @default(0)
-  lockedUntil DateTime?
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
 
-  isActive Boolean @default(true)
-  suspendedById String?
-  suspendedAt DateTime?
+  isActive        Boolean   @default(true)
+  suspendedById   String?
+  suspendedAt     DateTime?
   suspendedReason String?
 
-  deletedById String?
-  deletedBy User? @relation("DeletedBy", fields: [deletedById], references: [id])
-  deletedAt DateTime?
-  deletedReason String?
+  deletedById         String?
+  deletedBy           User?     @relation("DeletedBy", fields: [deletedById], references: [id])
+  deletedAt           DateTime?
+  deletedReason       String?
   scheduledDeletionAt DateTime?
 
-  roleId String?
+  roleId       String?
   roleRelation UserRole? @relation(fields: [roleId], references: [id])
 
-  accounts  Account[]
-  sessions  Session[]
-  auditLogs AuditLog[]
+  accounts     Account[]
+  sessions     Session[]
+  auditLogs    AuditLog[]
   loginHistory LoginHistory[]
-  deletedUsers User[] @relation("DeletedBy")
+  deletedUsers User[]         @relation("DeletedBy")
+}
+
+// ---------- Contenu du site ----------
+// Les champs image contiennent un chemin : /media/<id> pour une photo envoyée
+// depuis le back-office, /images/... pour un fichier du projet.
+
+model Univers {
+  id String @id @default(cuid())
+
+  slug          String  @unique
+  title         String
+  subtitle      String  @default("")
+  summary       String  @default("")
+  description   String  @default("")
+  image         String?
+  imagePosition String  @default("left")
+  position      Int     @default(0)
+  published     Boolean @default(true)
+  clicks        Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  collections Collection[]
+  creations   Creation[]
+}
+
+model Collection {
+  id String @id @default(cuid())
+
+  slug        String  @unique
+  title       String
+  subtitle    String  @default("")
+  summary     String  @default("")
+  description String  @default("")
+  image       String?
+  position    Int     @default(0)
+  published   Boolean @default(true)
+  clicks      Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  univers   Univers[]
+  creations Creation[]
+}
+
+model Creation {
+  id String @id @default(cuid())
+
+  slug        String   @unique
+  title       String
+  description String   @default("")
+  // Prix en centimes
+  price       Int
+  stock       Int      @default(0)
+  images      String[]
+  shopUrl     String?
+  // Visible dans « Quelques créations personnalisées » (page Sur-mesure)
+  custom      Boolean  @default(false)
+  published   Boolean  @default(true)
+  clicks      Int      @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  universId   String?
+  univers     Univers?     @relation(fields: [universId], references: [id], onDelete: SetNull)
+  collections Collection[]
+
+  @@index([published, createdAt])
+}
+
+model Faq {
+  id String @id @default(cuid())
+
+  question  String
+  answer    String
+  linkLabel String?
+  linkUrl   String?
+  position  Int     @default(0)
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
 }

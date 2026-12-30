@@ -102,7 +102,7 @@ function FormBody({
     const photo = data.get("photo");
 
     if (photo instanceof File && photo.size > PHOTO_MAX_BYTES) {
-      setMessage("La photo dépasse 5 Mo.");
+      setMessage("La photo dépasse 4 Mo.");
       return;
     }
 
@@ -236,7 +236,7 @@ function FormField({ field }: { field: Field }) {
       ) : field.type === "file" ? (
         <>
           <input {...shared} type="file" accept={PHOTO_TYPES.join(",")} />
-          <p className="mt-1 text-sm">JPG, PNG ou WebP, 5 Mo maximum.</p>
+          <p className="mt-1 text-sm">JPG, PNG ou WebP, 4 Mo maximum.</p>
         </>
       ) : (
         <input

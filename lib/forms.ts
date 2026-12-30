@@ -172,7 +172,7 @@ export const forms = {
 
 export type FormName = keyof typeof forms;
 
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const MAX_LENGTH = { textarea: 5000, other: 300 };

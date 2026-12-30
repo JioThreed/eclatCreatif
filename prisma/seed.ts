@@ -1,5 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 
+import {
+  defaultCollections,
+  defaultCreations,
+  defaultUnivers,
+} from "../lib/default-content";
+
 const prisma = new PrismaClient();
 
 async function main() {
@@ -37,6 +43,7 @@ async function main() {
         manageUsers: true,
         manageRoles: true,
         manageSettings: true,
+        manageContent: true,
       },
     },
   });
@@ -76,8 +83,55 @@ async function main() {
   });
 }
 
+/** Contenu de départ, seulement si le catalogue est vide. */
+async function seedContent() {
+  const existing =
+    (await prisma.univers.count()) +
+    (await prisma.collection.count()) +
+    (await prisma.creation.count());
+
+  if (existing > 0) {
+    console.log("Catalogue déjà rempli : contenu de départ ignoré.");
+    return;
+  }
+
+  for (const [position, item] of defaultUnivers.entries()) {
+    await prisma.univers.create({ data: { ...item, position } });
+  }
+
+  for (const [position, item] of defaultCollections.entries()) {
+    const slugs = new Set(
+      defaultCreations
+        .filter((creation) => creation.collection === item.slug)
+        .map((creation) => creation.univers)
+    );
+
+    await prisma.collection.create({
+      data: {
+        ...item,
+        position,
+        univers: { connect: [...slugs].map((slug) => ({ slug })) },
+      },
+    });
+  }
+
+  for (const { univers, collection, ...item } of defaultCreations) {
+    await prisma.creation.create({
+      data: {
+        ...item,
+        univers: { connect: { slug: univers } },
+        collections: { connect: { slug: collection } },
+      },
+    });
+  }
+}
+
 main()
-  .catch(console.error)
+  .then(seedContent)
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
   .finally(async () => {
     await prisma.$disconnect();
   });

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 
 import LegalArticle from "@/components/site/LegalArticle";
-import { legalValue } from "@/lib/site";
+import { getLegal } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Mentions légales et politique de confidentialité",
 };
 
-export default function MentionsLegalesPage() {
+export default async function MentionsLegalesPage() {
+  const legalValue = await getLegal();
+
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8">
       <h1 className="sr-only">

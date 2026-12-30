@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { links } from "@/lib/site";
+import { getSettings } from "@/lib/settings";
 import SocialLinks from "./SocialLinks";
 import { Sprig } from "./Photo";
 
@@ -11,7 +11,7 @@ const columns = [
     items: [
       { href: "/mes-univers", label: "Mes univers" },
       { href: "/collections", label: "Collections" },
-      { href: "/#nouveautes", label: "Nouveautés" },
+      { href: "/creations", label: "Nouveautés" },
       { href: "/eclat-lab", label: "Éclat Lab" },
     ],
   },
@@ -32,7 +32,9 @@ const columns = [
 const titleClass = "font-title text-lg text-gold";
 const linkClass = "inline-block py-1 hover:text-gold";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const { shop } = await getSettings();
+
   return (
     <footer className="relative overflow-hidden bg-navy text-sm text-white">
       <Sprig className="absolute -bottom-6 right-4 hidden h-56 text-gold/25 xl:block" />
@@ -59,9 +61,9 @@ export default function SiteFooter() {
           <h2 className={titleClass}>Boutique</h2>
           <ul className="mt-3 space-y-1">
             <li>
-              {links.shop ? (
+              {shop ? (
                 <a
-                  href={links.shop}
+                  href={shop}
                   target="_blank"
                   rel="noreferrer"
                   className={linkClass}

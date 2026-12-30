@@ -23,7 +23,7 @@ export async function getCurrentRole() {
     const role =
         await prisma.userRole.findUnique({
             where: {
-                id: session.user.roleRelation?.id,
+                id: session.user.roleRelation?.id ?? "",
             },
         });
 
